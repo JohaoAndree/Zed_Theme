@@ -1,4 +1,4 @@
-<!-- Template-Version: 2.3.0. Implementación completa el Resumen final; Auditoría actualiza su sección. -->
+<!-- Template-Version: 2.3.1. Implementación completa el Resumen final; Auditoría actualiza su sección. -->
 
 ## Especificación
 [ADR-NNN](docs/adrs/<id>-<slug>.md) · Riesgo: Bajo | Medio | Alto · Alcance: pasos N-M de Z

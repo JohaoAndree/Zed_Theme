@@ -1,10 +1,9 @@
-# Template-Version: 2.3.0
+# Template-Version: 2.3.1
 # Pipeline DevSecOps en dos anillos:
 # - Anillo 1 (job "verify"): ejecuta scripts/verify.ps1 (Secretos, Lint, Tipos, Pruebas, SAST, SCA).
-#   Si un PR modifica solo documentacion (docs/**, README.md), ejecuta verify.ps1 -DocsOnly.
-# - Anillo 2 (job opcional "dast"): seguridad dinamica (OWASP ZAP / Schemathesis) contra el servicio
-#   levantado en un entorno efimero. Arquitectura lo descomenta en Fase 3 si el sistema expone superficie
-#   en ejecucion (API, servidor web, daemon), y lo agrega a los status checks requeridos de main si aplica.
+#   Mientras el repositorio no tenga archivos de codigo/pruebas (scaffold inicial, Fase 2-3 y ADR-001)
+#   o cuando un PR/push modifique solo documentacion (docs/**, README.md), ejecuta verify.ps1 -DocsOnly.
+# - Anillo 2 (job opcional "dast"): seguridad dinamica (OWASP ZAP / Schemathesis) contra entorno efimero.
 name: ci
 
 on:
@@ -27,25 +26,48 @@ jobs:
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
-      # Fija las acciones a su version mayor vigente o, mejor, a un SHA de commit.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Detectar alcance del cambio
         id: scope
         shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          if ('${{ github.event_name }}' -eq 'pull_request') {
-            $changed = git diff --name-only origin/${{ github.base_ref }}...HEAD
-            $codeFiles = @($changed | Where-Object { $_ -notmatch '^(docs/|README\.md$)' })
-            $docsOnly = ($changed.Count -gt 0) -and ($codeFiles.Count -eq 0)
+          $bootstrapPattern = '^(\.gitattributes$|\.gitignore$|\.github/|AGENTS\.md$|README\.md$|docs/|scripts/verify\.ps1$)'
+          $docsPattern = '^(docs/|README\.md$)'
+
+          $trackedFiles = @(git ls-files)
+          $repoCodeFiles = @($trackedFiles | Where-Object { $_ -notmatch $bootstrapPattern })
+
+          if ($repoCodeFiles.Count -eq 0) {
+            Write-Host 'Modo bootstrap (aun no existen archivos de codigo/pruebas en el repositorio) -> -DocsOnly'
+            $docsOnly = $true
+          } elseif ($env:EVENT_NAME -eq 'pull_request') {
+            $changed = @(git diff --name-only "origin/$env:BASE_REF...HEAD")
+            $nonDocChanges = @($changed | Where-Object { $_ -notmatch $docsPattern })
+            $docsOnly = ($changed.Count -gt 0) -and ($nonDocChanges.Count -eq 0)
+          } elseif ($env:EVENT_NAME -eq 'push' -and $env:PUSH_BEFORE -and $env:PUSH_BEFORE -ne ('0' * 40)) {
+            $changed = @(git diff --name-only "$env:PUSH_BEFORE..HEAD")
+            $nonDocChanges = @($changed | Where-Object { $_ -notmatch $docsPattern })
+            $docsOnly = ($changed.Count -gt 0) -and ($nonDocChanges.Count -eq 0)
           } else {
             $docsOnly = $false
           }
+
+          Write-Host "docs_only=$docsOnly"
           "docs_only=$($docsOnly.ToString().ToLower())" >> $env:GITHUB_OUTPUT
 
-      # [INSTALACION DE ESCANER DE SECRETOS (siempre activo, incluso en -DocsOnly): p. ej. gitleaks]
+      - name: Instalar gitleaks (escaneo de secretos)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+
       # [PREPARACION DEL RUNTIME (if: steps.scope.outputs.docs_only != 'true')]
       # [INSTALACION DE DEPENDENCIAS Y HERRAMIENTAS SAST/SCA (if: steps.scope.outputs.docs_only != 'true')]
 
@@ -69,7 +91,7 @@ jobs:
   #   runs-on: ubuntu-latest
   #   timeout-minutes: 15
   #   steps:
-  #     - uses: actions/checkout@v4
+  #     - uses: actions/checkout@v7
   #     - name: Levantar servicio efimero
   #       run: |
   #         # Ej. docker compose -f docker-compose.ci.yml up -d --wait

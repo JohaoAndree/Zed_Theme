@@ -3,11 +3,12 @@
 .SYNOPSIS
     Verificacion completa: unica fuente de "en verde" para agentes y CI.
 .DESCRIPTION
-    Template-Version: 2.3.0. Anillo 1 de verificacion (local y CI): pruebas, calidad y seguridad estatica (Secretos, SAST, SCA).
-    Arquitectura reemplaza cada paso por el comando del stack definido en
-    AGENTS.md (seccion Comandos). Un paso sin adaptar falla a proposito: nunca hay "verde" por omision.
-    Con -DocsOnly ejecuta unicamente el control de Secretos (util para PR puramente documentales como
-    la aprobacion de un ADR antes de que exista codigo ejecutable).
+    Template-Version: 2.3.1. Anillo 1 de verificacion (local y CI): pruebas, calidad y seguridad estatica (Secretos, SAST, SCA).
+    El control de Secretos (gitleaks) funciona de serie desde el primer commit. Arquitectura reemplaza los pasos de stack
+    por los comandos definidos en AGENTS.md (seccion Comandos). Un paso de stack sin adaptar falla a proposito cuando ya
+    existe codigo en el repositorio: nunca hay "verde" por omision.
+    Con -DocsOnly ejecuta unicamente el control de Secretos (usado automaticamente por CI antes del primer codigo y en PR
+    puramente documentales).
 #>
 [CmdletBinding()]
 param(
@@ -36,8 +37,13 @@ function Stop-Unadapted {
     throw "Paso sin adaptar: '$Step'. Definirlo segun AGENTS.md (Comandos)."
 }
 
-# 1. Siempre obligatorio (tambien en modo -DocsOnly). Arquitectura lo adapta en Fase 3.
-Invoke-Step 'Secretos' { Stop-Unadapted 'Secretos' }                 # Ej. gitleaks git --redact
+# 1. Siempre obligatorio (tambien en modo -DocsOnly). Funciona de serie con gitleaks.
+Invoke-Step 'Secretos' {
+    if (-not (Get-Command gitleaks -ErrorAction SilentlyContinue)) {
+        throw "No se encontro 'gitleaks' en PATH. Instalalo con: winget install Gitleaks.Gitleaks"
+    }
+    gitleaks git . --redact --no-banner
+}
 
 if ($DocsOnly) {
     Write-Host 'Verificacion documental (-DocsOnly): OK'

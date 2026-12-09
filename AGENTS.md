@@ -1,6 +1,6 @@
 # AGENTS.md
 
-<!-- Template-Version: 2.3.0
+<!-- Template-Version: 2.3.1
 Constitución del repositorio: reglas compartidas por todos los roles. Lo instancia el Arquitecto siguiendo
 «Adaptación al stack» de docs/agents/roles/architect.md. Reemplaza los [CORCHETES], elimina las líneas (opcional)
 que no apliquen y conserva la estructura. Las reglas propias de cada rol viven en su playbook local, no aquí. -->
