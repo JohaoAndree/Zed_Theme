@@ -1,0 +1,79 @@
+# Template-Version: 2.3.0
+# Pipeline DevSecOps en dos anillos:
+# - Anillo 1 (job "verify"): ejecuta scripts/verify.ps1 (Secretos, Lint, Tipos, Pruebas, SAST, SCA).
+#   Si un PR modifica solo documentacion (docs/**, README.md), ejecuta verify.ps1 -DocsOnly.
+# - Anillo 2 (job opcional "dast"): seguridad dinamica (OWASP ZAP / Schemathesis) contra el servicio
+#   levantado en un entorno efimero. Arquitectura lo descomenta en Fase 3 si el sistema expone superficie
+#   en ejecucion (API, servidor web, daemon), y lo agrega a los status checks requeridos de main si aplica.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+    steps:
+      # Fija las acciones a su version mayor vigente o, mejor, a un SHA de commit.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detectar alcance del cambio
+        id: scope
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'pull_request') {
+            $changed = git diff --name-only origin/${{ github.base_ref }}...HEAD
+            $codeFiles = @($changed | Where-Object { $_ -notmatch '^(docs/|README\.md$)' })
+            $docsOnly = ($changed.Count -gt 0) -and ($codeFiles.Count -eq 0)
+          } else {
+            $docsOnly = $false
+          }
+          "docs_only=$($docsOnly.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      # [INSTALACION DE ESCANER DE SECRETOS (siempre activo, incluso en -DocsOnly): p. ej. gitleaks]
+      # [PREPARACION DEL RUNTIME (if: steps.scope.outputs.docs_only != 'true')]
+      # [INSTALACION DE DEPENDENCIAS Y HERRAMIENTAS SAST/SCA (if: steps.scope.outputs.docs_only != 'true')]
+
+      - name: Verificacion (Anillo 1 - Estatico y Funcional)
+        shell: pwsh
+        run: |
+          if ('${{ steps.scope.outputs.docs_only }}' -eq 'true') {
+            ./scripts/verify.ps1 -DocsOnly
+          } else {
+            ./scripts/verify.ps1
+          }
+
+  # ---------------------------------------------------------------------------
+  # ANILLO 2 (OPCIONAL): SEGURIDAD DINAMICA (DAST / API FUZZING)
+  # Habilitar solo en proyectos con superficie en ejecucion (p. ej. IntentFabric).
+  # ---------------------------------------------------------------------------
+  # dast:
+  #   name: dast
+  #   needs: verify
+  #   if: needs.verify.outputs.docs_only != 'true'
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 15
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Levantar servicio efimero
+  #       run: |
+  #         # Ej. docker compose -f docker-compose.ci.yml up -d --wait
+  #     - name: Ejecutar DAST / Fuzzing contra contrato OpenAPI o endpoint
+  #       run: |
+  #         # Ej. schemathesis run http://localhost:8000/openapi.json --checks all
+  #         # o zaproxy/action-api-scan contra el esquema OpenAPI

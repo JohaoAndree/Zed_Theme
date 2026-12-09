@@ -1,0 +1,6 @@
+# Template-Version: 2.3.0. Arquitectura agrega las reglas del stack (binarios, generados).
+* text=auto eol=lf
+*.ps1 text eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
