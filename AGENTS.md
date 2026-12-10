@@ -6,10 +6,10 @@ Constitución del repositorio: reglas compartidas por todos los roles. Lo instan
 que no apliquen y conserva la estructura. Las reglas propias de cada rol viven en su playbook local, no aquí. -->
 
 ## Proyecto
-[Nombre]: [qué hace y para quién, en una línea].
-Prioridades: [p. ej., claridad y trazabilidad sobre funcionalidad extra / velocidad de entrega / rendimiento].
-Stack: [lenguaje y versión mínima, runtime, framework principal, gestor de dependencias].
-Responsable: [nombre]. Aprueba especificaciones y enmiendas, decide escalamientos y realiza las acciones prohibidas a los agentes.
+Zed Carbon Theme (`zed-carbon-theme`): extensión declarativa de tema oscuro en carbón neutro para VS Code, compilada de forma determinista desde una paleta semántica única y orientada a uso personal y publicación en el VS Code Marketplace.
+Prioridades: legibilidad y contraste verificable (WCAG 2.1), coherencia cromática por fuente única de verdad, determinismo e idempotencia (cero deriva) y baja fatiga visual.
+Stack: Node.js `>= 20.0.0` (entorno local `v24.22.3`), TypeScript (modo estricto), Vitest, ESLint, `@vscode/vsce`, `npm` (`package-lock.json`).
+Responsable: JohaoAndree. Aprueba especificaciones y enmiendas, decide escalamientos y realiza las acciones prohibidas a los agentes.
 
 ## Roles
 El prompt nombra el rol y el modelo. Sin rol explícito, el rol es Implementación. Antes de actuar, lee el playbook local de tu rol; si no existe en el árbol de trabajo o el prompt nombra un rol desconocido, detente y avisa.
@@ -18,7 +18,7 @@ El prompt nombra el rol y el modelo. Sin rol explícito, el rol es Implementaci�
 |---|---|---|
 | Arquitectura | `docs/agents/roles/architect.md` | `docs/` (salvo `docs/reviews/` y `docs/walkthroughs/`), `AGENTS.md`, `docs/agents/`, `scripts/verify.*`, `.github/`, `.gitignore`, `.gitattributes` |
 | Implementación | `docs/agents/roles/implementer.md` | Archivos que indique la especificación y su Registro |
-| Auditoría | `docs/agents/roles/auditor.md` | `[tests/]`, `docs/reviews/`, `docs/walkthroughs/` y enmiendas menores de la especificación, según su playbook |
+| Auditoría | `docs/agents/roles/auditor.md` | `tests/`, `docs/reviews/`, `docs/walkthroughs/` y enmiendas menores de la especificación, según su playbook |
 
 - **Jerarquía de decisión:** Responsable > Arquitectura > Auditoría > Implementación. Diseño, arquitectura, reglas de negocio, contratos públicos, seguridad y alcance se deciden arriba: el rol que los detecta los reporta, no los resuelve.
 - **Aislamiento:** Implementación y Auditoría no leen `docs/architecture/`. Todo lo que aplique a una tarea está en la especificación.
@@ -50,22 +50,21 @@ Documento que define cada tarea: un ADR en `docs/adrs/`, creado con `docs/templa
 - Si la especificación no sigue esta estructura: ejecuta solo lo redactado como instrucción y trata el resto como contexto. Si no puedes distinguirlos, o faltan criterios verificables, detente y pregunta.
 
 ## Fuentes de verdad
-Precedencia al interpretar: Núcleo no anulable > Especificación (con enmiendas aprobadas) > resto de AGENTS.md > playbook del rol > [config del proyecto] > convenciones del código existente.
+Precedencia al interpretar: Núcleo no anulable > Especificación (con enmiendas aprobadas) > resto de AGENTS.md > playbook del rol > `package.json` y `tsconfig.json` > convenciones del código existente.
 
 ## Bloqueos y consultas
 - **Bloqueo:** contradicción entre fuentes, o algo que impide ejecutar la tarea o cumplir los criterios. Detén la parte afectada y reporta.
 - **Consulta obligatoria:** falta información que afecte contratos públicos, formatos de salida, arquitectura, reglas de negocio, seguridad, dependencias o criterios de aceptación. Detén la parte afectada y pregunta; no improvises diseño.
 - **Detalles internos** (nombres no públicos, orden de auxiliares): sigue las convenciones existentes. Registra cada elección relevante como `Asumido: …`. No lo uses para decisiones que requerían consulta.
 
-## Referencias externas obligatorias (opcional)
-<!-- Para dominios donde inventar es peligroso: CLI de equipos, APIs de terceros, SQL de un motor concreto, etc. -->
-- Nunca inventes [comandos / endpoints / sintaxis de X]. Usa solo [fuente: docs oficiales / fixtures en tests/golden/].
+## Referencias externas obligatorias
+- Nunca inventes claves `colors` de VS Code, scopes de TextMate, tokens semánticos ni fórmulas de contraste. Usa solo la documentación oficial de VS Code (Theme Color Reference, Semantic Highlighting Guide), gramáticas TextMate estándar y WCAG 2.1 (W3C).
 - Puedes parametrizar los valores previstos conservando la sintaxis de la referencia. Si falta una referencia necesaria, pregunta.
 - No modifiques una referencia para hacer pasar una implementación. Crear o actualizar una requiere autorización explícita de la especificación o del Responsable.
 
 ## Datos y secretos
-- Sin datos reales de producción ni datos personales en código, pruebas, fixtures, ejemplos, logs ni commits. Usa valores ficticios o de documentación [p. ej. rangos IP reservados, dominios example.com].
-- Sin credenciales, claves ni tokens en el repositorio. Llegan solo por [variables de entorno / gestor de secretos].
+- Sin datos reales de producción ni datos personales en código, pruebas, fixtures, ejemplos, logs ni commits. Usa valores ficticios o de documentación (p. ej. paletas o identificadores sintéticos en pruebas).
+- Sin credenciales, claves ni tokens en el repositorio. Llegan solo por variables de entorno locales fuera del repositorio (p. ej. PAT del VS Code Marketplace usado manualmente por el Responsable).
 - No leas ni muestres archivos de secretos locales (`.env`, almacenes de credenciales). Si una tarea lo requiere, pregunta.
 
 ## Seguridad
@@ -74,46 +73,47 @@ Precedencia al interpretar: Núcleo no anulable > Especificación (con enmiendas
 - **Inyección:** sin construcción de consultas, comandos de shell, rutas ni plantillas por concatenación de entradas. Usa parametrización o las API seguras del lenguaje. Sin evaluación dinámica de código.
 - **Errores y logs:** los errores al exterior no revelan detalles internos (trazas, rutas, versiones). Los logs no contienen secretos ni datos personales.
 - **Mínimo privilegio:** permisos, puertos, roles y alcances de credenciales mínimos para la tarea, también en infraestructura y CI.
-- **Dependencias:** solo las que autorice la especificación (sección 7). Antes de agregarla, verifica que el paquete existe en el registro oficial con ese nombre exacto (los nombres sugeridos por un modelo pueden no existir o ser maliciosos), que su licencia es compatible con [licencias permitidas] y fija la versión en el lockfile.
+- **Dependencias:** solo las que autorice la especificación (sección 7). Antes de agregarla, verifica que el paquete existe en el registro oficial con ese nombre exacto (los nombres sugeridos por un modelo pueden no existir o ser maliciosos), que su licencia es compatible con MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause o ISC y fija la versión en el lockfile.
 - **Ejecución:** no ejecutes scripts descargados ni instaladores fuera de «Comandos». Sin acceso de red salvo el push permitido en «Git» y las instalaciones de «Comandos».
 - **Verificación en dos anillos (SAST y DAST):** la seguridad estática (secretos, SAST, dependencias/SCA e IaC si aplica) se verifica en cada paso dentro de `scripts/verify.ps1`. Cuando el sistema exponga una superficie en ejecución (API REST/gRPC, servidor web, daemon o motor que procese entradas por red/IPC), los cambios de riesgo Medio o Alto que toquen esa superficie exigen además verificación dinámica (DAST o *fuzzing* contra un entorno efímero en CI). Los hallazgos de SAST, SCA o DAST no se silencian: una supresión requiere justificación técnica y aprobación explícita en la especificación.
 
 ## Arquitectura y principios de diseño
-<!-- Reglas verificables, no aspiraciones. Cita el documento que las respalda (ADR o sección del Contexto Maestro trasladada a un ADR). -->
-- **Estructura y separación (SoC / DIP):** [paquetes o módulos y su responsabilidad]. Dependencias permitidas: [p. ej. el dominio no importa infraestructura; las capas dependen de contratos mínimos definidos en la especificación].
+- **Estructura y separación (SoC / DIP):** `src/palette/` declara la fuente única de verdad `SemanticPalette` y constantes cromáticas; `src/theme/` contiene los mapeadores puros (`buildWorkbenchColors`, `buildTokenColors`, `buildSemanticTokenColors`) y el ensamblador/serializador (`buildThemeDocument`, `serializeThemeDocument`); `src/cli/` concentra el borde de I/O que genera `themes/zed-carbon-color-theme.json`; `tests/` verifica contraste WCAG 2.1, esquema JSON de VS Code, determinismo y no-deriva. Dependencias permitidas: `src/palette/` no importa de `src/theme/` ni `src/cli/`; `src/theme/` importa solo contratos y constantes de `src/palette/`; `src/cli/` orquesta `src/palette/` y `src/theme/`.
 - **Fronteras puras (POLA):** lógica de negocio sin efectos secundarios ocultos (red, archivos, reloj, entorno); esos accesos ocurren exclusivamente en los bordes. Sin estado global mutable; modelos inmutables y tipados cuando el lenguaje lo permita.
 - **Configuración centralizada y cero valores mágicos:** la lectura de variables de entorno o archivos de configuración ocurre en un único módulo de entrada/configuración validado al arranque, nunca dispersa en la lógica. Todo umbral, ruta, código, color base o constante de dominio se declara con nombre semántico en su fuente única de verdad, nunca como literal suelto en expresiones o reglas.
 - **Artefactos generados e idempotencia:** cuando un archivo se genera a partir de código, esquema o paleta fuente, está prohibido editar a mano el archivo generado. Toda modificación se hace en la fuente; el generador debe ser determinista e idempotente (misma entrada produce exactamente los mismos bytes), y si el artefacto generado se versiona en git, la verificación comprueba que no exista deriva (*drift*) tras regenerar.
 - **Alcance estricto (YAGNI):** prohibido crear abstracciones, interfaces de una sola implementación, parámetros opcionales, *feature flags* o puntos de extensión que la Parte B no solicite explícitamente.
-- **Versión mínima del lenguaje:** definida en [archivo de configuración].
+- **Versión mínima del lenguaje:** Node.js `>= 20.0.0` definida en `package.json` (`engines.node`) y TypeScript con `strict: true` en `tsconfig.json`.
 - **Anti-patrones prohibidos del proyecto:**
-  <!-- Arquitectura define de 3 a 6 anti-patrones concretos y verificables del stack en la Fase 3. Su presencia es un Defecto bloqueante. -->
-  - [Anti-patrón 1 del stack: p. ej. lógica de negocio en controladores / valores hexadecimales repetidos fuera de la paleta base].
-  - [Anti-patrón 2 del stack].
-  - [Anti-patrón 3 del stack].
+  - Literales hexadecimales (`#RRGGBB` / `#RRGGBBAA`) declarados fuera de `src/palette/`.
+  - Edición manual directa del artefacto generado `themes/zed-carbon-color-theme.json` (toda modificación debe aplicarse en `src/` y regenerarse).
+  - Uso de tonos morado/violeta/púrpura en UI, sintaxis o resaltado semántico, o uso de rojo/coral fuera de errores/diagnósticos, eliminaciones Git/Diff y `terminal.ansiRed` / `ansiBrightRed`.
+  - Dependencias de runtime en `package.json` (`dependencies` debe permanecer ausente o vacío) o inclusión de código ejecutable/archivos de desarrollo en el paquete `.vsix`.
+  - Efectos secundarios (I/O de disco, `Date`, `Math.random`, `process.env`) dentro de los módulos puros de `src/palette/` o `src/theme/`.
+  - Uso de `any`, aserciones de tipo evasivas (`as unknown as ...`) o supresiones (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`) sin aprobación explícita en la especificación.
 
 ## Pruebas
 - Todo cambio de comportamiento incluye pruebas. Para documentación o configuración sin comportamiento ejecutable, aplica la verificación que indique el paso, sin pruebas artificiales.
-- Cada prueba que acredite un criterio cita su ID (`CA-n`) en su nombre, docstring o marcador [convención del runner].
-- Si aún no existen pruebas, [comportamiento del runner sin pruebas]: no es «en verde». Aplica la verificación del paso e indícalo en el resumen.
+- Cada prueba que acredite un criterio cita su ID (`CA-n`) en su nombre de caso `it('CA-n: ...')` o `describe` de Vitest.
+- Si aún no existen pruebas, Vitest termina con error por defecto (`passWithNoTests` prohibido): no es «en verde». Aplica la verificación del paso e indícalo en el resumen.
 - No debilites, elimines, omitas ni alteres pruebas para ocultar un fallo.
 - Una prueba de importación o de humo no sustituye una prueba funcional. Una prueba sin aserciones sobre el comportamiento, o con dobles que reemplazan lo que se prueba, no acredita un criterio.
-- (opcional) Determinismo: misma entrada, misma salida. Orden explícito donde los datos puedan variar. Sin fechas actuales, aleatoriedad ni datos del entorno en salidas deterministas.
-- Archivos de texto: encoding [UTF-8] y saltos de línea [LF], según `.gitattributes`.
+- Determinismo: misma entrada, misma salida. Orden explícito donde los datos puedan variar. Sin fechas actuales, aleatoriedad ni datos del entorno en salidas deterministas.
+- Archivos de texto: encoding `UTF-8` y saltos de línea `LF`, según `.gitattributes`.
 
 ## Comandos
 Desde la raíz del repositorio. «Verificación completa» es la única fuente de «en verde»: la ejecutan los agentes y la CI. Si una categoría no existe técnicamente para el stack (p. ej. tipos estáticos o SAST tradicional en un proyecto puramente declarativo), Arquitectura registra `No aplica: <motivo>` en la tabla y elimina ese paso de `scripts/verify.ps1`; **Secretos** y **Pruebas / validación funcional** son siempre obligatorios.
 
 | Acción | Comando |
 |---|---|
-| Crear entorno | `[comando]` |
-| Instalar dependencias | `[comando o No aplica: motivo]` |
-| Pruebas / validación funcional | `[comando]` |
-| Lint / formato | `[comando]` |
-| Tipos | `[comando o No aplica: motivo]` |
-| Seguridad estática: secretos, SAST, dependencias (SCA) | `[comandos; indicar No aplica por subcategoría si corresponde]` |
-| Seguridad dinámica: DAST / fuzzing de API (opcional) | `[comando contra entorno efímero o No aplica: sin superficie en ejecución]` |
-| Artefactos generados sin deriva (opcional) | `[comando de regeneración + git diff --exit-code]` |
+| Crear entorno | `node --version` (verificar Node.js `>= 20.0.0`) |
+| Instalar dependencias | `npm ci` |
+| Pruebas / validación funcional | `npm test` (`vitest run`) |
+| Lint / formato | `npm run lint` (`eslint .`) |
+| Tipos | `npm run typecheck` (`tsc --noEmit`) |
+| Seguridad estática: secretos, SAST, dependencias (SCA) | Secretos: `gitleaks git . --redact --no-banner`; SAST: `npm run lint`; SCA: `npm audit --audit-level=high` |
+| Seguridad dinámica: DAST / fuzzing de API | `No aplica: extension declarativa de tema sin superficie en ejecucion ni interfaces de red o IPC` |
+| Artefactos generados sin deriva | `npm run build` y `git diff --exit-code -- themes/` |
 | **Verificación completa** | `pwsh scripts/verify.ps1` |
 
 Comprueba que la versión activa del runtime cumple la versión mínima de «Arquitectura y principios de diseño». No cambies de versión ni instales extras que la especificación no autorice. Si algo no puede ejecutarse por un requisito del entorno, reporta el bloqueo; no lo presentes como éxito.
@@ -122,7 +122,7 @@ Comprueba que la versión activa del runtime cumple la versión mínima de «Arq
 Antes de editar: `git branch --show-current` y `git status`. Si estás en la rama principal, DETENTE y avisa. La rama corresponde a la tarea si su nombre incluye el `<id>`; si no, detente y avisa. No sobrescribas, descartes ni incluyas cambios ajenos; si impiden continuar, detén la parte afectada y avisa.
 
 ### Ramas
-- Rama principal: `[main]`. Protegida: solo recibe cambios por PR con la CI en verde. Nunca trabajes directo en ella.
+- Rama principal: `main`. Protegida: solo recibe cambios por PR con la CI en verde. Nunca trabajes directo en ella.
 - `docs/<id>/<slug>` (especificaciones), `feat/<id>/<slug>`, `fix/<id>/<slug>`, `fix/<slug>`, `chore/<slug>`. Sin `<id>`, el prompt indica la rama.
 - `<slug>`: ASCII, minúsculas, guiones, sin tildes.
 
@@ -147,7 +147,7 @@ Antes de editar: `git branch --show-current` y `git status`. Si estás en la ram
 
 ## Código y comentarios
 <!-- Principios agnósticos. El Arquitecto completa «Convenciones del lenguaje» según el stack. -->
-- **Idioma:** identificadores en [inglés]; documentación y comentarios en [español, sin tildes]. Los términos técnicos estándar no se traducen.
+- **Idioma:** identificadores en inglés; documentación y comentarios en español, sin tildes. Los términos técnicos estándar no se traducen.
 - **Política de nombres (precisión e intención):**
   - *Vocabulario único (Ubiquitous Language):* usa exactamente los términos del dominio definidos en el ADR; prohibido usar sinónimos para el mismo concepto entre archivos, tipos, funciones o variables.
   - *Archivos y directorios:* el nombre refleja su única responsabilidad o exportación principal. Prohibidos los archivos o carpetas cajón de sastre (`utils`, `helpers`, `common`, `misc`, `shared`, `manager`, `handler` sin calificador de dominio).
@@ -168,8 +168,8 @@ Antes de editar: `git branch --show-current` y `git status`. Si estás en la ram
 - Pendientes solo con referencia: `TODO(<id>): descripción`. Sin TODO anónimos.
 - En pruebas, la documentación enuncia el comportamiento que se garantiza, no cómo se prepara. Comenta solo preparaciones no evidentes.
 - **Convenciones del lenguaje:**
-  - *Casing obligatorio:* archivos `[kebab-case / snake_case]`, directorios `[kebab-case / snake_case]`, tipos/clases `[PascalCase]`, funciones/métodos `[camelCase / snake_case]`, variables/parámetros `[camelCase / snake_case]`, constantes `[UPPER_SNAKE_CASE]`.
-  - *Estándares del stack:* [formato de documentación (docstring, JSDoc, XML doc…), marca de elementos no públicos, idioma de manejo de errores, linter y formateador de referencia].
+  - *Casing obligatorio:* archivos `kebab-case`, directorios `kebab-case`, tipos/clases `PascalCase`, funciones/métodos `camelCase`, variables/parámetros `camelCase`, constantes `UPPER_SNAKE_CASE`.
+  - *Estándares del stack:* documentación con JSDoc (`/** ... */`) en español sin tildes; elementos no públicos sin `export` (encapsulados a nivel de módulo ESM); manejo de errores mediante instancias explícitas de `Error` con mensajes accionables en español sin tildes; linter ESLint (flat config) y verificación de tipos con `tsc --noEmit`.
 
 ## Economía de contexto
 - Lee solo lo necesario para la tarea: la especificación, tu playbook y los archivos listados en el alcance o en el `git diff`. No recorras el repositorio completo ni releas archivos que ya tienes en contexto.

@@ -32,9 +32,15 @@ function Invoke-Step {
     }
 }
 
-function Stop-Unadapted {
-    param([Parameter(Mandatory)][string]$Step)
-    throw "Paso sin adaptar: '$Step'. Definirlo segun AGENTS.md (Comandos)."
+function Assert-NodeVersion {
+    if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+        throw "No se encontro 'node' en PATH. Se requiere Node.js >= 20.0.0."
+    }
+    $rawVersion = (node --version).Trim().TrimStart('v')
+    $major = [int]($rawVersion.Split('.')[0])
+    if ($major -lt 20) {
+        throw "Node.js v$rawVersion no cumple el minimo requerido (>= 20.0.0)."
+    }
 }
 
 # 1. Siempre obligatorio (tambien en modo -DocsOnly). Funciona de serie con gitleaks.
@@ -50,13 +56,19 @@ if ($DocsOnly) {
     exit 0
 }
 
-# 2. Pasos de codigo y stack (Arquitectura adapta o elimina solo los marcados "No aplica: motivo" en AGENTS.md).
-Invoke-Step 'Lint y formato' { Stop-Unadapted 'Lint y formato' }
-Invoke-Step 'Tipos' { Stop-Unadapted 'Tipos' }                       # Eliminar solo si AGENTS.md declara "No aplica"
-Invoke-Step 'Pruebas' { Stop-Unadapted 'Pruebas' }                   # Siempre obligatorio (pruebas o validacion funcional)
-Invoke-Step 'SAST' { Stop-Unadapted 'SAST' }                         # Ej. semgrep scan --error
-Invoke-Step 'Dependencias' { Stop-Unadapted 'Dependencias' }         # Ej. osv-scanner o auditoria del gestor
-# (opcional) Si el proyecto versiona artefactos generados, descomentar y adaptar para verificar cero deriva:
-# Invoke-Step 'Artefactos generados sin deriva' { Stop-Unadapted 'Generados' } # Ej. <cmd-generar>; git diff --exit-code
+# 2. Pasos de codigo y stack (Node.js >= 20, TypeScript, ESLint, Vitest, SCA y no-deriva).
+Assert-NodeVersion
+
+Invoke-Step 'Lint y SAST' { npm run lint }
+Invoke-Step 'Tipos' { npm run typecheck }
+Invoke-Step 'Pruebas' { npm test }
+Invoke-Step 'Dependencias (SCA)' { npm audit --audit-level=high }
+Invoke-Step 'Artefactos generados sin deriva' {
+    npm run build
+    if ($LASTEXITCODE -ne 0) {
+        return
+    }
+    git diff --exit-code -- themes/
+}
 
 Write-Host 'Verificacion completa: OK'
