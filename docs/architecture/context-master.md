@@ -1,6 +1,6 @@
 # Zed Carbon Theme — Contexto Maestro de Arquitectura (SSOT de Diseño)
 
-<!-- Template-Version: 2.3.2. Archivo: docs/architecture/context-master.md. Lo redacta Arquitectura (Fase 2) y lo aprueba el Responsable. -->
+<!-- Template-Version: 2.4.0. Archivo: docs/architecture/context-master.md. Lo redacta Arquitectura (Fase 2) y lo aprueba el Responsable. -->
 
 > **Alcance de este documento:** fuente de verdad de diseño macro. Se utiliza **exclusivamente** durante las sesiones de Arquitectura (exploración, redacción de ADR, escalamientos y cierre) y por el Responsable.
 > **Regla de aislamiento:** los roles de *Implementación* y *Auditoría* NO leen `docs/architecture/`; se rigen únicamente por `AGENTS.md`, su playbook y la Parte B del ADR activo. Toda regla de negocio, contrato o requisito de seguridad de este documento que aplique a una tarea debe trasladarse explícitamente a las secciones 7, 8 y 9 del ADR correspondiente.
@@ -31,7 +31,7 @@
 - **Identidad y distribución:** `displayName`: `Zed Carbon Theme`; identificador técnico (`name`): `zed-carbon-theme` (evita colisión y confusión en búsquedas con `solidhelium.zed-theme`). Uso personal y publicación en VS Code Marketplace mediante `.vsix` generado con `@vscode/vsce`.
 - **Rendimiento de compilación y verificación:** Generación del tema y suite completa de pruebas en pocos segundos en ejecución local sin dependencias de red en tiempo de prueba.
 - **Presupuesto y fricción:** Costo $0; herramientas open-source locales y CI gratuita.
-- **Entorno anfitrión base:** Windows con PowerShell 7.7.1 (`pwsh`), Node.js `>= 20` (entorno local validado en `v24.22.3`), TypeScript y Vitest.
+- **Entorno anfitrión base:** Windows con PowerShell 7.7.1 (`pwsh`), Node.js `>= 22.13.0` (línea LTS activa; CI en Node 22 LTS, entorno local validado en `v24.22.3` LTS), TypeScript y Vitest.
 - **Runtime en VS Code:** Extensión 100% declarativa (`contributes.themes`); cero código JavaScript/TypeScript ejecutado dentro del host de extensiones de VS Code.
 
 ### 2.3 Línea Base de Seguridad
@@ -59,7 +59,7 @@
 ## 3. Arquitectura Macro y Topología del Sistema
 
 ### 3.1 Stack Tecnológico Base
-- **Core / Generador:** Node.js (`>= 20`, local `v24.22.3`) + TypeScript (modo estricto).
+- **Core / Generador:** Node.js (`>= 22.13.0`, línea LTS activa; CI en Node 22, local `v24.22.3`) + TypeScript (modo estricto).
 - **Pruebas y validación:** Vitest (contraste WCAG 2.1, validación de esquema JSON de VS Code, determinismo, idempotencia y no-deriva).
 - **Calidad estática:** ESLint + verificación de tipos `tsc --noEmit` + formateador consistente.
 - **Empaquetado y distribución:** `@vscode/vsce` para generar y validar el archivo `.vsix` destinado al VS Code Marketplace.
@@ -209,7 +209,7 @@ flowchart LR
 
 | ID | Slug | Etapa | Título | Estado | Riesgo | Depende de | Alcance de Implementación (Resumen Parte B) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **ADR-001** | `bootstrap-y-generador-base` | `E1` | Bootstrap del entorno y generador determinista base | `Accepted` | Medio | — | Bootstrap Node.js `>= 20` + TypeScript estricto + ESLint + Vitest, `scripts/verify.ps1` operativo en verde, contratos base (`SemanticPalette`, `ThemeDocument`, `ThemeBuilder`, `JsonSerializer`), CLI de compilación determinista y pruebas iniciales de determinismo, idempotencia y no-deriva. |
+| **ADR-001** | `bootstrap-y-generador-base` | `E1` | Bootstrap del entorno y generador determinista base | `Accepted` | Medio | — | Bootstrap Node.js `>= 22.13.0` (LTS activo) + TypeScript estricto + ESLint + Vitest, `scripts/verify.ps1` operativo en verde, contratos base (`SemanticPalette`, `ThemeDocument`, `ThemeBuilder`, `JsonSerializer`), CLI de compilación determinista y pruebas iniciales de determinismo, idempotencia y no-deriva. |
 | **ADR-002** | `paleta-semantica-y-contraste-wcag` | `E1` | Paleta semántica carbón neutro y contraste WCAG 2.1 | `Planned` | Bajo | ADR-001 | Definición completa de `SemanticPalette` (3 superficies carbón neutro `level0Frame`/`level1Focus`/`level2Elevated`, neutros, tétrada base, cian hielo, estados con rojo/coral restringido y 16 slots `terminal.ansi*` para Oh My Posh) y módulo/suite de pruebas WCAG 2.1 (`calculateContrastRatio` con composición alfa). |
 | **ADR-003** | `workbench-interaccion-y-terminal` | `E1` | Mapeo de Workbench, interacción por temperatura y terminal | `Planned` | Bajo | ADR-002 | Mapeador puro `buildWorkbenchColors(palette)`: 3 niveles de superficie, bordes, contraste interactivo por temperatura (selección azul cielo, `selectionHighlight` con borde nítido, búsqueda ámbar/naranja), diffs en doble intensidad, Git, diagnósticos y terminal Nivel 0 + ANSI, con pruebas WCAG y de esquema. |
 | **ADR-004** | `sintaxis-textmate-y-resaltado-semantico` | `E1` | Reglas de sintaxis TextMate y resaltado semántico | `Planned` | Bajo | ADR-002 | Mapeadores puros `buildTokenColors(palette)` y `buildSemanticTokenColors(palette)` con `semanticHighlighting: true` para Python, Markdown, PowerShell, JSON, YAML, TypeScript y Diff/Git; roles estrictos de la tétrada + cian hielo, cero morado, `italic` en comentarios/keywords/parámetros y validación WCAG + esquema VS Code. |
@@ -221,3 +221,4 @@ flowchart LR
 
 * **09-12-2026:** Creación de la línea base arquitectónica (Fase 2) a partir de las decisiones consolidadas de exploración.
 * **09-12-2026:** Desglose de la hoja de ruta `E1` en 5 ADRs con grafo de dependencias y niveles de riesgo (Fase 3).
+* **10-12-2026:** Alineación del piso de runtime a `Node.js >= 22.13.0` (LTS activo, descartando Node 20 EOL) y limpieza de línea base de `ADR-001`.

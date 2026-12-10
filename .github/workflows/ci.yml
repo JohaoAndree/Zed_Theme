@@ -1,4 +1,4 @@
-# Template-Version: 2.3.1
+# Template-Version: 2.4.0
 # Pipeline DevSecOps en dos anillos:
 # - Anillo 1 (job "verify"): ejecuta scripts/verify.ps1 (Secretos, Lint, Tipos, Pruebas, SAST, SCA).
 #   Mientras el repositorio no tenga archivos de codigo/pruebas (scaffold inicial, Fase 2-3 y ADR-001)
@@ -70,7 +70,7 @@ jobs:
 
       - name: Preparar Node.js
         if: steps.scope.outputs.docs_only != 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-<!-- Template-Version: 2.3.1
+<!-- Template-Version: 2.4.0
 Constitución del repositorio: reglas compartidas por todos los roles. Lo instancia el Arquitecto siguiendo
 «Adaptación al stack» de docs/agents/roles/architect.md. Reemplaza los [CORCHETES], elimina las líneas (opcional)
 que no apliquen y conserva la estructura. Las reglas propias de cada rol viven en su playbook local, no aquí. -->
@@ -8,7 +8,7 @@ que no apliquen y conserva la estructura. Las reglas propias de cada rol viven e
 ## Proyecto
 Zed Carbon Theme (`zed-carbon-theme`): extensión declarativa de tema oscuro en carbón neutro para VS Code, compilada de forma determinista desde una paleta semántica única y orientada a uso personal y publicación en el VS Code Marketplace.
 Prioridades: legibilidad y contraste verificable (WCAG 2.1), coherencia cromática por fuente única de verdad, determinismo e idempotencia (cero deriva) y baja fatiga visual.
-Stack: Node.js `>= 20.0.0` (entorno local `v24.22.3`), TypeScript (modo estricto), Vitest, ESLint, `@vscode/vsce`, `npm` (`package-lock.json`).
+Stack: Node.js `>= 22.13.0` (línea LTS activa; entorno local `v24.22.3`), TypeScript (modo estricto), Vitest, ESLint, `@vscode/vsce`, `npm` (`package-lock.json`).
 Responsable: JohaoAndree. Aprueba especificaciones y enmiendas, decide escalamientos y realiza las acciones prohibidas a los agentes.
 
 ## Roles
@@ -83,7 +83,7 @@ Precedencia al interpretar: Núcleo no anulable > Especificación (con enmiendas
 - **Configuración centralizada y cero valores mágicos:** la lectura de variables de entorno o archivos de configuración ocurre en un único módulo de entrada/configuración validado al arranque, nunca dispersa en la lógica. Todo umbral, ruta, código, color base o constante de dominio se declara con nombre semántico en su fuente única de verdad, nunca como literal suelto en expresiones o reglas.
 - **Artefactos generados e idempotencia:** cuando un archivo se genera a partir de código, esquema o paleta fuente, está prohibido editar a mano el archivo generado. Toda modificación se hace en la fuente; el generador debe ser determinista e idempotente (misma entrada produce exactamente los mismos bytes), y si el artefacto generado se versiona en git, la verificación comprueba que no exista deriva (*drift*) tras regenerar.
 - **Alcance estricto (YAGNI):** prohibido crear abstracciones, interfaces de una sola implementación, parámetros opcionales, *feature flags* o puntos de extensión que la Parte B no solicite explícitamente.
-- **Versión mínima del lenguaje:** Node.js `>= 20.0.0` definida en `package.json` (`engines.node`) y TypeScript con `strict: true` en `tsconfig.json`.
+- **Versión mínima del lenguaje:** Node.js `>= 22.13.0` definida en `package.json` (`engines.node`) y TypeScript con `strict: true` en `tsconfig.json`.
 - **Anti-patrones prohibidos del proyecto:**
   - Literales hexadecimales (`#RRGGBB` / `#RRGGBBAA`) declarados fuera de `src/palette/`.
   - Edición manual directa del artefacto generado `themes/zed-carbon-color-theme.json` (toda modificación debe aplicarse en `src/` y regenerarse).
@@ -106,7 +106,7 @@ Desde la raíz del repositorio. «Verificación completa» es la única fuente d
 
 | Acción | Comando |
 |---|---|
-| Crear entorno | `node --version` (verificar Node.js `>= 20.0.0`) |
+| Crear entorno | `node --version` (verificar Node.js `>= 22.13.0`) |
 | Instalar dependencias | `npm ci` |
 | Pruebas / validación funcional | `npm test` (`vitest run`) |
 | Lint / formato | `npm run lint` (`eslint .`) |
