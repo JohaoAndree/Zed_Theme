@@ -1,0 +1,19 @@
+{
+  "$schema": "vscode://schemas/color-theme",
+  "name": "Zed Carbon Theme",
+  "type": "dark",
+  "semanticHighlighting": true,
+  "colors": {
+    "activityBar.background": "#161616",
+    "editor.background": "#1e1e1e",
+    "editor.foreground": "#e0e0e0",
+    "editorHoverWidget.background": "#262626",
+    "focusBorder": "#323232",
+    "panel.background": "#161616",
+    "sideBar.background": "#161616",
+    "tab.activeBackground": "#1e1e1e",
+    "terminal.background": "#161616"
+  },
+  "tokenColors": [],
+  "semanticTokenColors": {}
+}
