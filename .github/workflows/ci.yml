@@ -68,8 +68,16 @@ jobs:
             | sudo tar -xz -C /usr/local/bin gitleaks
           gitleaks version
 
-      # [PREPARACION DEL RUNTIME (if: steps.scope.outputs.docs_only != 'true')]
-      # [INSTALACION DE DEPENDENCIAS Y HERRAMIENTAS SAST/SCA (if: steps.scope.outputs.docs_only != 'true')]
+      - name: Preparar Node.js
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias (lockfile)
+        if: steps.scope.outputs.docs_only != 'true'
+        run: npm ci
 
       - name: Verificacion (Anillo 1 - Estatico y Funcional)
         shell: pwsh
@@ -82,7 +90,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # ANILLO 2 (OPCIONAL): SEGURIDAD DINAMICA (DAST / API FUZZING)
-  # Habilitar solo en proyectos con superficie en ejecucion (p. ej. IntentFabric).
+  # No aplica en Zed Carbon Theme: extension declarativa sin superficie en ejecucion.
   # ---------------------------------------------------------------------------
   # dast:
   #   name: dast
