@@ -3,7 +3,7 @@
 .SYNOPSIS
     Verificacion completa: unica fuente de "en verde" para agentes y CI.
 .DESCRIPTION
-    Template-Version: 2.3.1. Anillo 1 de verificacion (local y CI): pruebas, calidad y seguridad estatica (Secretos, SAST, SCA).
+    Template-Version: 2.4.0. Anillo 1 de verificacion (local y CI): pruebas, calidad y seguridad estatica (Secretos, SAST, SCA).
     El control de Secretos (gitleaks) funciona de serie desde el primer commit. Arquitectura reemplaza los pasos de stack
     por los comandos definidos en AGENTS.md (seccion Comandos). Un paso de stack sin adaptar falla a proposito cuando ya
     existe codigo en el repositorio: nunca hay "verde" por omision.
@@ -34,12 +34,11 @@ function Invoke-Step {
 
 function Assert-NodeVersion {
     if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-        throw "No se encontro 'node' en PATH. Se requiere Node.js >= 20.0.0."
+        throw "No se encontro 'node' en PATH. Se requiere Node.js >= 22.13.0."
     }
     $rawVersion = (node --version).Trim().TrimStart('v')
-    $major = [int]($rawVersion.Split('.')[0])
-    if ($major -lt 20) {
-        throw "Node.js v$rawVersion no cumple el minimo requerido (>= 20.0.0)."
+    if ([version]$rawVersion -lt [version]'22.13.0') {
+        throw "Node.js v$rawVersion no cumple el minimo requerido (>= 22.13.0)."
     }
 }
 
@@ -56,7 +55,7 @@ if ($DocsOnly) {
     exit 0
 }
 
-# 2. Pasos de codigo y stack (Node.js >= 20, TypeScript, ESLint, Vitest, SCA y no-deriva).
+# 2. Pasos de codigo y stack (Node.js >= 22.13.0, TypeScript, ESLint, Vitest, SCA y no-deriva).
 Assert-NodeVersion
 
 Invoke-Step 'Lint y SAST' { npm run lint }

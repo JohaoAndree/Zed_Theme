@@ -1,6 +1,6 @@
 # ADR-001: Bootstrap del entorno y generador determinista base
 
-<!-- Template-Version: 2.3.2. Archivo: docs/adrs/adr-001-bootstrap-y-generador-base.md -->
+<!-- Template-Version: 2.4.0. Archivo: docs/adrs/adr-001-bootstrap-y-generador-base.md -->
 
 - Estado: Accepted (aprobado el 09-12-2026)
 - Etapa: E1
@@ -8,7 +8,7 @@
 - Depende de: —
 - Referencias:
   - Visual Studio Code — Color Theme Schema (`vscode://schemas/color-theme`) y Theme Color Reference: https://code.visualstudio.com/api/references/theme-color
-  - Node.js ESM & Package Configuration (`Node.js >= 20.0.0`): https://nodejs.org/api/esm.html
+  - Node.js ESM & Package Configuration (`Node.js >= 22.13.0`): https://nodejs.org/api/esm.html
   - TypeScript Compiler Options (`strict`, `NodeNext`): https://www.typescriptlang.org/tsconfig/
   - ESLint Flat Config & `typescript-eslint`: https://eslint.org/docs/latest/use/configure/configuration-files
   - Vitest Configuration (`passWithNoTests`): https://vitest.dev/config/
@@ -21,7 +21,7 @@
 El repositorio **Zed Carbon Theme** (`zed-carbon-theme`) cuenta únicamente con la gobernanza base, `scripts/verify.ps1` y el pipeline de CI en modo documental (`-DocsOnly`). Aún no existe entorno ejecutable de Node.js/TypeScript, configuración de calidad estática, suite de pruebas ni esqueleto compilable del generador determinista del tema.
 
 Restricciones duras aplicables:
-- Runtime base: Node.js `>= 20.0.0` (CI en `ubuntu-latest` con Node 22; entorno local en Windows con Node `v24.22.3` y PowerShell 7 `pwsh`).
+- Runtime base: Node.js `>= 22.13.0` (línea LTS activa; CI en `ubuntu-latest` con Node 22 LTS; entorno local en Windows con Node `v24.22.3` LTS y PowerShell 7 `pwsh`).
 - Extensión 100% declarativa en VS Code: cero dependencias de runtime (`dependencies` ausente o vacío en `package.json`).
 - `scripts/verify.ps1` exige que `npm run lint`, `npm run typecheck`, `npm test`, `npm audit --audit-level=high`, `npm run build` y `git diff --exit-code -- themes/` pasen en verde desde la primera implementación.
 - El archivo `themes/zed-carbon-color-theme.json` es un artefacto generado, determinista, idempotente y versionado con verificación obligatoria de no-deriva.
@@ -29,7 +29,7 @@ Restricciones duras aplicables:
 ### 2. Alternativas
 1. **Compilación TypeScript estática (`tsc` -> `dist/` + `node`) con ESM nativo y cero runners de terceros**:
    - *Descripción:* Configurar `package.json` (`"type": "module"`), `tsconfig.json` (`strict: true`, `module: "NodeNext"`) para verificación de tipos y `tsconfig.build.json` para emitir JavaScript ESM a `dist/` (ignorado por git). El comando `npm run build` compila con `tsc -p tsconfig.build.json` y ejecuta `node dist/cli/build-theme.js`. Pruebas con `vitest`, análisis estático con `eslint` + `@eslint/js` + `typescript-eslint`.
-   - *Ventajas:* Cero dependencias de transpilación/ejecución adicionales (`tsx`/`esbuild`/`ts-node`), menor superficie de cadena de suministro, comportamiento idéntico en Node 20, 22 y 24 sin banderas experimentales, y verificación real de emisión de módulos ESM en cada build.
+   - *Ventajas:* Cero dependencias de transpilación/ejecución adicionales (`tsx`/`esbuild`/`ts-node`), menor superficie de cadena de suministro, comportamiento idéntico en Node 22 y 24 (LTS activos) sin banderas experimentales, y verificación real de emisión de módulos ESM en cada build.
    - *Desventajas:* Requiere mantener un `tsconfig.build.json` separado y emitir artefactos intermedios en `dist/` antes de ejecutar el CLI.
 
 2. **Ejecución directa de TypeScript en desarrollo mediante runner externo (`tsx` / `esbuild`)**:
@@ -44,7 +44,7 @@ Restricciones duras aplicables:
 
 ### 3. Criterios de elección
 1. **Superficie mínima de cadena de suministro (Seguridad / SCA):** Menor cantidad de `devDependencies` y ausencia de binarios nativos innecesarios reducen vulnerabilidades y fricción en `npm audit`.
-2. **Determinismo y paridad multiplataforma (Windows + Linux CI):** El proceso de compilación y serialización debe producir los mismos bytes exactos (UTF-8, LF, orden canónico de claves) en Windows (Node 24) y Ubuntu CI (Node 22), cumpliendo `engines.node >= 20.0.0`.
+2. **Determinismo y paridad multiplataforma (Windows + Linux CI):** El proceso de compilación y serialización debe producir los mismos bytes exactos (UTF-8, LF, orden canónico de claves) en Windows (Node 24) y Ubuntu CI (Node 22), cumpliendo `engines.node >= 22.13.0`.
 3. **Separación de responsabilidades verificable estáticamente (SoC / DIP / POLA):** La configuración de TypeScript y ESLint debe impedir desde el día 1 que `src/palette/` o `src/theme/` importen módulos de I/O (`node:fs`, `src/cli/`) o declaren literales hexadecimales dispersos.
 4. **Cobertura inmediata de `scripts/verify.ps1`:** Todos los pasos del script de verificación completa deben ejecutarse en verde al cierre de este ADR sin omisiones ni `passWithNoTests`.
 
@@ -53,14 +53,14 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
 
 ### 5. Sustento
 - **Contra Criterio 1 (Cadena de suministro):** Limita el stack a 6 `devDependencies` oficiales y ampliamente auditadas (`typescript`, `@types/node`, `vitest`, `eslint`, `@eslint/js`, `typescript-eslint`), todas con licencias MIT o Apache-2.0 y sin runners binarios extra.
-- **Contra Criterio 2 (Determinismo y paridad):** La emisión ESM estándar de `tsc` ejecutada por `node` funciona de manera idéntica en Node 20, 22 y 24 sin flags experimentales; el ordenamiento por punto de código (independiente de locale del SO) y el fin de línea LF garantizan salidas byte a byte idénticas entre Windows y Linux.
+- **Contra Criterio 2 (Determinismo y paridad):** La emisión ESM estándar de `tsc` ejecutada por `node` funciona de manera idéntica en Node 22 y 24 (LTS activos) sin flags experimentales; el ordenamiento por punto de código (independiente de locale del SO) y el fin de línea LF garantizan salidas byte a byte idénticas entre Windows y Linux.
 - **Contra Criterio 3 (Fronteras arquitectónicas):** TypeScript en modo estricto protege los contratos inmutables (`readonly`) de `SemanticPalette` y `ThemeDocument`, mientras `eslint.config.mjs` aplica `no-restricted-imports` para bloquear I/O e inversiones de dependencia en `src/palette/` y `src/theme/`.
 - **Contra Criterio 4 (Verificación en verde):** Integra todos los comandos esperados por `scripts/verify.ps1` (`lint`, `typecheck`, `test`, `audit`, `build` y `git diff --exit-code -- themes/`).
 
 ### 6. Consecuencias, riesgos y seguridad
 #### 6.1 Consecuencias y riesgos aceptados
 - Se requiere ejecutar `npm run build` tras cualquier cambio en `src/` para actualizar `themes/zed-carbon-color-theme.json`; se mitiga verificando automáticamente la no-deriva en `scripts/verify.ps1` y CI.
-- Se fija `typescript` en la línea `5.9.x` (y `vitest` en `3.2.x`, `eslint` en `9.x`) para mantener compatibilidad total de `peerDependencies` con `typescript-eslint@8.x` y el floor `Node.js >= 20.0.0`; actualizaciones de versión mayor requerirán un ADR o enmienda posterior.
+- Las versiones de `devDependencies` autorizadas en §7 se fijan verificando compatibilidad mutua de `peerDependencies` (p. ej. rango de TypeScript soportado por `typescript-eslint`) sobre el piso LTS `Node.js >= 22.13.0`; futuras actualizaciones de versión mayor se gestionan mediante enmienda o nuevo ADR.
 
 #### 6.2 Seguridad
 - **Datos que se tocan y su clasificación:** Públicos (código fuente TypeScript, configuración del proyecto, paleta base, pruebas y tema JSON compilado). Sin secretos ni datos personales.
@@ -93,12 +93,12 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
   - Metadatos de publicación en Marketplace (`publisher`, `contributes.themes`, `engines.vscode`), `@vscode/vsce` o `.vscodeignore` (pertenecen a ADR-005).
   - Banderas CLI (`--watch`, `--output`, `--check`), cargadores de archivos de configuración externos, patrones Factory/Strategy, interfaces de una sola implementación o capas `utils`/`helpers`.
 - **Dependencias autorizadas (exclusivamente en `devDependencies`; `dependencies` debe permanecer ausente):**
-  - `typescript@^5.9.0` (registro oficial `npm`, licencia `Apache-2.0`)
-  - `@types/node@^22.0.0` (registro oficial `npm`, licencia `MIT`)
-  - `vitest@^3.2.0` (registro oficial `npm`, licencia `MIT`)
-  - `eslint@^9.0.0` (registro oficial `npm`, licencia `MIT`)
-  - `@eslint/js@^9.0.0` (registro oficial `npm`, licencia `MIT`)
-  - `typescript-eslint@^8.0.0` (registro oficial `npm`, licencia `MIT`)
+  - `typescript@^6.0.3` (registro oficial `npm`, licencia `Apache-2.0`; máxima compatible con `typescript-eslint@8.75.0` `<6.1.0`)
+  - `@types/node@^22.20.8` (registro oficial `npm`, licencia `MIT`; línea LTS 22 alineada con CI `node-version: '22'` y `engines.node >= 22.13.0`)
+  - `vitest@^5.1.2` (registro oficial `npm`, licencia `MIT`; `latest`, compatible con `Node.js ^22.12.0 || ^24.0.0 || >=26.0.0`, 0 vulnerabilidades SCA)
+  - `eslint@^10.16.0` (registro oficial `npm`, licencia `MIT`; `latest`, compatible con `Node.js ^22.13.0 || >=24` y `typescript-eslint@^8.75.0`)
+  - `@eslint/js@^10.0.1` (registro oficial `npm`, licencia `MIT`; `latest`, emparejada con `eslint@^10.16.0`)
+  - `typescript-eslint@^8.75.0` (registro oficial `npm`, licencia `MIT`; `latest`, compatible con `eslint@^10.16.0` y `typescript@^6.0.3`)
 
 ### 8. Pasos de implementación
 
@@ -114,7 +114,7 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
    - Crear / modificar: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.build.json`, `eslint.config.mjs`, `vitest.config.ts`
    - Referencia (solo lectura): `scripts/verify.ps1`, `.github/workflows/ci.yml`, `.gitignore`, `.gitattributes`
    - Cambios / Contratos mínimos:
-     - `package.json`: `"name": "zed-carbon-theme"`, `"version": "0.1.0"`, `"private": true`, `"type": "module"`, `"engines": { "node": ">=20.0.0" }`, scripts exactos `"build": "tsc -p tsconfig.build.json && node dist/cli/build-theme.js"`, `"typecheck": "tsc --noEmit"`, `"lint": "eslint ."`, `"test": "vitest run"`. Sin campo `dependencies`. Solo las 6 `devDependencies` autorizadas en §7. Instalar dependencias con `npm install` para generar `package-lock.json` y verificar que `npm ci` funciona limpio.
+     - `package.json`: `"name": "zed-carbon-theme"`, `"version": "0.1.0"`, `"private": true`, `"type": "module"`, `"engines": { "node": ">=22.13.0" }`, scripts exactos `"build": "tsc -p tsconfig.build.json && node dist/cli/build-theme.js"`, `"typecheck": "tsc --noEmit"`, `"lint": "eslint ."`, `"test": "vitest run"`. Sin campo `dependencies`. Solo las 6 `devDependencies` autorizadas en §7. Instalar dependencias con `npm install` para generar `package-lock.json` y verificar que `npm ci` funciona limpio.
      - `tsconfig.json`: `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`, `noImplicitOverride: true`, `noEmit: true`, `target: "ES2022"`, `lib: ["ES2022"]`, `module: "NodeNext"`, `moduleResolution: "NodeNext"`, `types: ["node"]`, `skipLibCheck: true`, `include: ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]`.
      - `tsconfig.build.json`: extiende `./tsconfig.json`, `noEmit: false`, `outDir: "dist"`, `rootDir: "src"`, `include: ["src/**/*.ts"]`.
      - `eslint.config.mjs`: flat config con `@eslint/js` (`configs.recommended`) y `typescript-eslint` (`configs.strict`), ignorando `dist/**` y `node_modules/**`; reglas explícitas `@typescript-eslint/no-explicit-any: "error"` y `no-restricted-imports` para:
@@ -195,7 +195,7 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
    - Verificación del paso: `pwsh scripts/verify.ps1`
 
 ### 9. Criterios de aceptación
-- `CA-1`: El entorno compila y pasa análisis estático en Node.js `>= 20.0.0` con `npm ci`, `npm run typecheck` y `npm run lint` sin errores ni supresiones, y ESLint bloquea imports prohibidos entre capas (`src/palette/` y `src/theme/`). Verificación: `npm ci; npm run typecheck; npm run lint`.
+- `CA-1`: El entorno compila y pasa análisis estático en Node.js `>= 22.13.0` con `npm ci`, `npm run typecheck` y `npm run lint` sin errores ni supresiones, y ESLint bloquea imports prohibidos entre capas (`src/palette/` y `src/theme/`). Verificación: `npm ci; npm run typecheck; npm run lint`.
 - `CA-2`: `buildThemeDocument(BASE_SEMANTIC_PALETTE)` produce un `ThemeDocument` válido con `$schema: "vscode://schemas/color-theme"`, `name: "Zed Carbon Theme"`, `type: "dark"`, `semanticHighlighting: true`, jerarquía de 3 superficies carbón neutro, claves de `colors` en orden canónico por punto de código, y lanza `Error` explícito ante colores hexadecimales inválidos. Verificación: `npm test` (casos `CA-2`).
 - `CA-3`: `serializeThemeDocument(buildThemeDocument(BASE_SEMANTIC_PALETTE))` es determinista e idempotente (misma salida byte a byte en ejecuciones repetidas, formato JSON indentado a 2 espacios, fin de línea LF sin `\r\n` y salto final `\n`). Verificación: `npm test` (casos `CA-3`).
 - `CA-4`: `npm run build` genera `themes/zed-carbon-color-theme.json` con contenido byte a byte idéntico al archivo versionado en git (cero deriva). Verificación: `npm test` (casos `CA-4`) y `npm run build; git diff --exit-code -- themes/`.
