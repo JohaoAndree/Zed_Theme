@@ -120,6 +120,7 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
      - `eslint.config.mjs`: flat config con `@eslint/js` (`configs.recommended`) y `typescript-eslint` (`configs.strict`), ignorando `dist/**` y `node_modules/**`; reglas explícitas `@typescript-eslint/no-explicit-any: "error"` y `no-restricted-imports` para:
        - `src/palette/**/*.ts`: prohibir imports desde `../theme/*`, `../cli/*` y módulos nativos de Node (`node:*`, `fs`, `path`, `child_process`, `os`, `http`, `https`, `url`).
        - `src/theme/**/*.ts`: prohibir imports desde `../cli/*` y módulos nativos de Node (`node:*`, `fs`, `path`, `child_process`, `os`, `http`, `https`, `url`).
+       - En ambas capas, la prohibición de cada módulo nativo listado incluye sus subrutas (p. ej. `fs/promises`, `path/posix`) mediante patrones `<modulo>/*` (E-1).
      - `vitest.config.ts`: `passWithNoTests: false`, `include: ['tests/**/*.test.ts']`.
    - Unidades de commit esperadas:
      1) `chore(adr-001): configurar package.json y lockfile base` (`package.json`, `package-lock.json`)
@@ -218,3 +219,4 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
 |---|---|---|---|---|---|---|
+| E-1 | 10-12-2026 | Menor | §8 paso 1 (`eslint.config.mjs`) | Extender la prohibición de módulos nativos listados a sus subrutas (`<modulo>/*`). Motivo: `import 'fs/promises'` y `import 'path/posix'` pasan `eslint .` en `src/theme/` y `src/palette/`, eludiendo la frontera ya decidida para `fs` y `path` (CA-1). | Auditoría / Claude Opus 5.5 | Propuesta |
