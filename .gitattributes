@@ -1,6 +1,14 @@
-# Template-Version: 2.3.1. Arquitectura agrega las reglas del stack (binarios, generados).
+# Reglas de fin de linea, binarios y artefactos generados
 * text=auto eol=lf
 *.ps1 text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
 *.png binary
 *.jpg binary
 *.pdf binary
+*.vsix binary
+themes/zed-carbon-color-theme.json linguist-generated=true
