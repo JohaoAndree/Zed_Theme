@@ -209,6 +209,7 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
 <!-- Solo Implementación. Una fila al cerrar cada paso (en commit separado docs(adr-001): registrar avance del paso N), listando los commits atómicos del paso. -->
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
+| 2026-12-10 | 1 | `a324083`, `ef9f58b` | `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.build.json`, `eslint.config.mjs`, `vitest.config.ts` | Bootstrap de entorno Node.js, TypeScript estricto, ESLint con fronteras por capa y Vitest | `node --version` (`v24.22.3`), `npm ci`, `npm audit --audit-level=high` (0 vulnerabilidades), `npm run typecheck`, `npm run lint`, `gitleaks` OK (`npm test` pendiente de paso 4) |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
