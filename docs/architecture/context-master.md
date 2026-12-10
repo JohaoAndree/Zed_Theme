@@ -1,6 +1,6 @@
 # Zed Carbon Theme — Contexto Maestro de Arquitectura (SSOT de Diseño)
 
-<!-- Template-Version: 2.3.1. Archivo: docs/architecture/context-master.md. Lo redacta Arquitectura (Fase 2) y lo aprueba el Responsable. -->
+<!-- Template-Version: 2.3.2. Archivo: docs/architecture/context-master.md. Lo redacta Arquitectura (Fase 2) y lo aprueba el Responsable. -->
 
 > **Alcance de este documento:** fuente de verdad de diseño macro. Se utiliza **exclusivamente** durante las sesiones de Arquitectura (exploración, redacción de ADR, escalamientos y cierre) y por el Responsable.
 > **Regla de aislamiento:** los roles de *Implementación* y *Auditoría* NO leen `docs/architecture/`; se rigen únicamente por `AGENTS.md`, su playbook y la Parte B del ADR activo. Toda regla de negocio, contrato o requisito de seguridad de este documento que aplique a una tarea debe trasladarse explícitamente a las secciones 7, 8 y 9 del ADR correspondiente.
@@ -188,10 +188,36 @@ Los siguientes términos fijan el vocabulario común desde este documento hasta 
 
 ## 6. Hoja de Ruta y Grafo de ADRs
 
-> *Pendiente de desglose formal en **Fase 3 (Plan y adaptación de templates)** una vez aprobado este Contexto Maestro.*
+### 6.1 Grafo de Dependencias (`E1` - MVP publicable)
+
+```mermaid
+flowchart LR
+    ADR001["ADR-001: Bootstrap y Generador Base (Medio)"]
+    ADR002["ADR-002: Paleta Semantica y WCAG (Bajo)"]
+    ADR003["ADR-003: Workbench, Interaccion y Terminal (Bajo)"]
+    ADR004["ADR-004: Sintaxis TextMate y Semantica (Bajo)"]
+    ADR005["ADR-005: Empaquetado VSIX y Marketplace (Medio)"]
+
+    ADR001 --> ADR002
+    ADR002 --> ADR003
+    ADR002 --> ADR004
+    ADR003 --> ADR005
+    ADR004 --> ADR005
+```
+
+### 6.2 Plan de ADRs
+
+| ID | Slug | Etapa | Título | Estado | Riesgo | Depende de | Alcance de Implementación (Resumen Parte B) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **ADR-001** | `bootstrap-y-generador-base` | `E1` | Bootstrap del entorno y generador determinista base | `Planned` | Medio | — | Bootstrap Node.js `>= 20` + TypeScript estricto + ESLint + Vitest, `scripts/verify.ps1` operativo en verde, contratos base (`SemanticPalette`, `ThemeDocument`, `ThemeBuilder`, `JsonSerializer`), CLI de compilación determinista y pruebas iniciales de determinismo, idempotencia y no-deriva. |
+| **ADR-002** | `paleta-semantica-y-contraste-wcag` | `E1` | Paleta semántica carbón neutro y contraste WCAG 2.1 | `Planned` | Bajo | ADR-001 | Definición completa de `SemanticPalette` (3 superficies carbón neutro `level0Frame`/`level1Focus`/`level2Elevated`, neutros, tétrada base, cian hielo, estados con rojo/coral restringido y 16 slots `terminal.ansi*` para Oh My Posh) y módulo/suite de pruebas WCAG 2.1 (`calculateContrastRatio` con composición alfa). |
+| **ADR-003** | `workbench-interaccion-y-terminal` | `E1` | Mapeo de Workbench, interacción por temperatura y terminal | `Planned` | Bajo | ADR-002 | Mapeador puro `buildWorkbenchColors(palette)`: 3 niveles de superficie, bordes, contraste interactivo por temperatura (selección azul cielo, `selectionHighlight` con borde nítido, búsqueda ámbar/naranja), diffs en doble intensidad, Git, diagnósticos y terminal Nivel 0 + ANSI, con pruebas WCAG y de esquema. |
+| **ADR-004** | `sintaxis-textmate-y-resaltado-semantico` | `E1` | Reglas de sintaxis TextMate y resaltado semántico | `Planned` | Bajo | ADR-002 | Mapeadores puros `buildTokenColors(palette)` y `buildSemanticTokenColors(palette)` con `semanticHighlighting: true` para Python, Markdown, PowerShell, JSON, YAML, TypeScript y Diff/Git; roles estrictos de la tétrada + cian hielo, cero morado, `italic` en comentarios/keywords/parámetros y validación WCAG + esquema VS Code. |
+| **ADR-005** | `empaquetado-vsix-y-marketplace` | `E1` | Empaquetado VSIX limpio y preparación para Marketplace | `Planned` | Medio | ADR-003, ADR-004 | Manifiesto de extensión (`name: "zed-carbon-theme"`, `displayName: "Zed Carbon Theme"`, `contributes.themes`), `@vscode/vsce` como `devDependency`, `.vscodeignore` estricto, activos/documentación del Marketplace y verificación automatizada de contenido limpio del `.vsix`. |
 
 ---
 
 ## 7. Registro de Evolución del Contexto Maestro
 
 * **09-12-2026:** Creación de la línea base arquitectónica (Fase 2) a partir de las decisiones consolidadas de exploración.
+* **09-12-2026:** Desglose de la hoja de ruta `E1` en 5 ADRs con grafo de dependencias y niveles de riesgo (Fase 3).
