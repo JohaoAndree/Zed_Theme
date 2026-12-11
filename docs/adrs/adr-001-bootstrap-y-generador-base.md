@@ -120,6 +120,7 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
      - `eslint.config.mjs`: flat config con `@eslint/js` (`configs.recommended`) y `typescript-eslint` (`configs.strict`), ignorando `dist/**` y `node_modules/**`; reglas explícitas `@typescript-eslint/no-explicit-any: "error"` y `no-restricted-imports` para:
        - `src/palette/**/*.ts`: prohibir imports desde `../theme/*`, `../cli/*` y módulos nativos de Node (`node:*`, `fs`, `path`, `child_process`, `os`, `http`, `https`, `url`).
        - `src/theme/**/*.ts`: prohibir imports desde `../cli/*` y módulos nativos de Node (`node:*`, `fs`, `path`, `child_process`, `os`, `http`, `https`, `url`).
+       - En ambas capas, la prohibición de cada módulo nativo listado incluye sus subrutas (p. ej. `fs/promises`, `path/posix`) mediante patrones `<modulo>/*` (E-1).
      - `vitest.config.ts`: `passWithNoTests: false`, `include: ['tests/**/*.test.ts']`.
    - Unidades de commit esperadas:
      1) `chore(adr-001): configurar package.json y lockfile base` (`package.json`, `package-lock.json`)
@@ -209,8 +210,14 @@ Se adopta la **Alternativa 1: compilación TypeScript estática (`tsc -p tsconfi
 <!-- Solo Implementación. Una fila al cerrar cada paso (en commit separado docs(adr-001): registrar avance del paso N), listando los commits atómicos del paso. -->
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
+| 2026-12-10 | 1 | `a324083`, `ef9f58b` | `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.build.json`, `eslint.config.mjs`, `vitest.config.ts` | Bootstrap de entorno Node.js, TypeScript estricto, ESLint con fronteras por capa y Vitest | `node --version` (`v24.22.3`), `npm ci`, `npm audit --audit-level=high` (0 vulnerabilidades), `npm run typecheck`, `npm run lint`, `gitleaks` OK (`npm test` pendiente de paso 4) |
+| 2026-12-10 | 2 | `3ebd401`, `d0a8569` | `src/palette/semantic-palette.ts`, `src/theme/theme-document.ts` | Contratos base de paleta semantica y documento de tema VS Code | `npm run typecheck`, `npm run lint` OK (`npm test` pendiente de paso 4) |
+| 2026-12-10 | 3 | `87c8b69`, `3a9d6f5` | `src/theme/theme-builder.ts`, `src/theme/json-serializer.ts`, `src/cli/build-theme.ts`, `themes/zed-carbon-color-theme.json` | Ensamblador puro, serializador canonico LF, CLI con validacion de ruta y artefacto generado | `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --exit-code -- themes/` OK (`npm test` pendiente de paso 4) |
+| 2026-12-10 | 4 | `e38229f` | `tests/theme-generator.test.ts` | Suite Vitest cubriendo contratos, determinismo, no-deriva, Fail Fast y CA-SEC-1..3 | `pwsh scripts/verify.ps1` (`Secretos`, `Lint y SAST`, `Tipos`, `Pruebas` 7/7, `SCA` 0 vulns, `build` y cero deriva) OK |
+| 2026-12-10 | r1 (E-1, REV-4, REV-10) | `f447a6e`, `a8fd9c4` | `eslint.config.mjs`, `src/cli/build-theme.ts` | Bloqueo de subrutas `<modulo>/*` (E-1), JSDoc en `eslint.config.mjs` (REV-10) y encapsulamiento de `WriteThemeFileOptions` (REV-4) | `pwsh scripts/verify.ps1` (`Secretos`, `Lint y SAST`, `Tipos`, `Pruebas` 11/11, `SCA` 0 vulns, `build` y cero deriva) y sondas `eslint --stdin` (`fs/promises`, `path/posix`) OK |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
 |---|---|---|---|---|---|---|
+| E-1 | 10-12-2026 | Menor | §8 paso 1 (`eslint.config.mjs`) | Extender la prohibición de módulos nativos listados a sus subrutas (`<modulo>/*`). Motivo: `import 'fs/promises'` y `import 'path/posix'` pasan `eslint .` en `src/theme/` y `src/palette/`, eludiendo la frontera ya decidida para `fs` y `path` (CA-1). | Auditoría / Claude Opus 5.5 | Aprobada |
