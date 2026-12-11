@@ -1,3 +1,4 @@
+/** Configuracion de ESLint y fronteras arquitectonicas por capa del generador. */
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
@@ -11,6 +12,9 @@ const NODE_BUILTIN_MODULES = [
   'url',
 ];
 
+const NODE_BUILTIN_SUBPATH_PATTERNS = NODE_BUILTIN_MODULES.map((name) => `${name}/*`);
+
+/** Configuracion flat exportada de ESLint para TypeScript y aislamiento de capas. */
 export default tseslint.config(
   {
     ignores: ['dist/**', 'node_modules/**'],
@@ -34,7 +38,7 @@ export default tseslint.config(
           })),
           patterns: [
             {
-              group: ['node:*'],
+              group: ['node:*', ...NODE_BUILTIN_SUBPATH_PATTERNS],
               message: 'src/palette/ no puede importar modulos de Node.js.',
             },
             {
@@ -58,7 +62,7 @@ export default tseslint.config(
           })),
           patterns: [
             {
-              group: ['node:*'],
+              group: ['node:*', ...NODE_BUILTIN_SUBPATH_PATTERNS],
               message: 'src/theme/ debe mantenerse puro sin modulos de Node.js.',
             },
             {
