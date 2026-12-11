@@ -16,7 +16,7 @@ import { buildThemeDocument } from '../theme/theme-builder.js';
 export const THEME_OUTPUT_RELATIVE_PATH = 'themes/zed-carbon-color-theme.json';
 
 /** Opciones de escritura segura para el generador del tema. */
-export interface WriteThemeFileOptions {
+interface WriteThemeFileOptions {
   readonly baseDir: string;
   readonly relativeOutputPath: string;
   readonly palette?: SemanticPalette;
