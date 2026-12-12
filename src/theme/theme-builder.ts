@@ -2,11 +2,7 @@
  * Ensamblador puro del documento de tema a partir de una paleta semantica.
  */
 
-import {
-  isValidHexColor,
-  type HexColor,
-  type SemanticPalette,
-} from '../palette/semantic-palette.js';
+import { isValidHexColor, type SemanticPalette } from '../palette/semantic-palette.js';
 import {
   THEME_DISPLAY_NAME,
   THEME_TYPE,
@@ -15,6 +11,7 @@ import {
   type ThemeDocument,
   type WorkbenchColors,
 } from './theme-document.js';
+import { buildWorkbenchColors } from './workbench-colors.js';
 
 function assertValidPaletteGroup(
   groupName: string,
@@ -48,19 +45,7 @@ export function buildThemeDocument(palette: SemanticPalette): ThemeDocument {
   assertValidPaletteGroup('status', { ...palette.status });
   assertValidPaletteGroup('ansi', { ...palette.ansi });
 
-  const rawColors: Record<string, HexColor> = {
-    'activityBar.background': palette.surfaces.level0Frame,
-    'editor.background': palette.surfaces.level1Focus,
-    'editor.foreground': palette.neutrals.foreground,
-    'editorHoverWidget.background': palette.surfaces.level2Elevated,
-    focusBorder: palette.neutrals.border,
-    'panel.background': palette.surfaces.level0Frame,
-    'sideBar.background': palette.surfaces.level0Frame,
-    'tab.activeBackground': palette.surfaces.level1Focus,
-    'terminal.background': palette.surfaces.level0Frame,
-  };
-
-  const colors: WorkbenchColors = sortRecordByCodePoint(rawColors);
+  const colors: WorkbenchColors = sortRecordByCodePoint(buildWorkbenchColors(palette));
   const semanticTokenColors: SemanticTokenColors = sortRecordByCodePoint({});
 
   return {
