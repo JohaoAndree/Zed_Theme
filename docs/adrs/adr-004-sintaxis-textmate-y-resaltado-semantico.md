@@ -236,6 +236,7 @@ Antes de editar código, verificar `git branch --show-current` y `git status` (t
 <!-- Solo Implementación. Una fila al cerrar cada paso (en commit separado docs(adr-004): registrar avance del paso N), listando los commits atómicos del paso. -->
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
+| 2026-12-12 | 1 | `d63f0b3` | `src/theme/token-colors.ts` | Mapeador puro `buildTokenColors` con 5 sub-constructores y estilos de fuentes | `typecheck`, `lint` y `verify.ps1` OK |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
