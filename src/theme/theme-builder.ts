@@ -3,6 +3,7 @@
  */
 
 import { isValidHexColor, type SemanticPalette } from '../palette/semantic-palette.js';
+import { buildSemanticTokenColors } from './semantic-token-colors.js';
 import {
   THEME_DISPLAY_NAME,
   THEME_TYPE,
@@ -11,6 +12,7 @@ import {
   type ThemeDocument,
   type WorkbenchColors,
 } from './theme-document.js';
+import { buildTokenColors } from './token-colors.js';
 import { buildWorkbenchColors } from './workbench-colors.js';
 
 function assertValidPaletteGroup(
@@ -46,7 +48,10 @@ export function buildThemeDocument(palette: SemanticPalette): ThemeDocument {
   assertValidPaletteGroup('ansi', { ...palette.ansi });
 
   const colors: WorkbenchColors = sortRecordByCodePoint(buildWorkbenchColors(palette));
-  const semanticTokenColors: SemanticTokenColors = sortRecordByCodePoint({});
+  const tokenColors = buildTokenColors(palette);
+  const semanticTokenColors: SemanticTokenColors = sortRecordByCodePoint(
+    buildSemanticTokenColors(palette),
+  );
 
   return {
     $schema: VSCODE_THEME_SCHEMA,
@@ -54,7 +59,7 @@ export function buildThemeDocument(palette: SemanticPalette): ThemeDocument {
     type: THEME_TYPE,
     semanticHighlighting: true,
     colors,
-    tokenColors: [],
+    tokenColors,
     semanticTokenColors,
   };
 }

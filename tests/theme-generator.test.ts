@@ -48,8 +48,12 @@ describe('Generador determinista base de Zed Carbon Theme', () => {
     expect(document.name).toBe(THEME_DISPLAY_NAME);
     expect(document.type).toBe(THEME_TYPE);
     expect(document.semanticHighlighting).toBe(true);
-    expect(document.tokenColors).toEqual([]);
-    expect(document.semanticTokenColors).toEqual({});
+    expect(document.tokenColors.length).toBeGreaterThan(0);
+
+    const semanticKeys = Object.keys(document.semanticTokenColors);
+    expect(semanticKeys.length).toBeGreaterThan(0);
+    const sortedSemanticKeys = [...semanticKeys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    expect(semanticKeys).toEqual(sortedSemanticKeys);
 
     expect(document.colors['activityBar.background']).toBe(BASE_SEMANTIC_PALETTE.surfaces.level0Frame);
     expect(document.colors['panel.background']).toBe(BASE_SEMANTIC_PALETTE.surfaces.level0Frame);

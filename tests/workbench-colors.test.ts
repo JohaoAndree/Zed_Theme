@@ -15,6 +15,7 @@ import {
 import { serializeThemeDocument } from '../src/theme/json-serializer.js';
 import { buildThemeDocument } from '../src/theme/theme-builder.js';
 import type { WorkbenchColors } from '../src/theme/theme-document.js';
+import { buildTokenColors } from '../src/theme/token-colors.js';
 import { buildWorkbenchColors } from '../src/theme/workbench-colors.js';
 import {
   WCAG_AA_LARGE_CONTRAST,
@@ -387,7 +388,7 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
       left < right ? -1 : left > right ? 1 : 0,
     );
     expect(documentKeys).toEqual(sortedKeys);
-    expect(document.tokenColors).toEqual([]);
+    expect(document.tokenColors).toEqual(buildTokenColors(BASE_SEMANTIC_PALETTE));
 
     const themeFilePath = path.join(REPO_ROOT, THEME_OUTPUT_RELATIVE_PATH);
     const diskContent = readFileSync(themeFilePath, 'utf8');
