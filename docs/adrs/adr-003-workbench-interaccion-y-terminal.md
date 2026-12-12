@@ -374,6 +374,7 @@ Se adopta la **Alternativa 1**: implementar el mapeador puro `buildWorkbenchColo
 |---|---|---|---|---|---|
 | 12-12-2026 | 1 | `bcab368` | `src/theme/workbench-colors.ts` | Mapeador puro `buildWorkbenchColors` con los 7 dominios visuales, opacidades nombradas y restriccion de rojo/morado. | `npm run typecheck`, `npm run lint` y `pwsh scripts/verify.ps1` OK |
 | 12-12-2026 | 2 | `1655048` | `src/theme/theme-builder.ts`, `themes/zed-carbon-color-theme.json` | Integracion de `buildWorkbenchColors` en `buildThemeDocument` y regeneracion determinista del tema. | `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` y `pwsh scripts/verify.ps1` OK |
+| 12-12-2026 | 3 | `592ab0d` | `tests/workbench-colors.test.ts` | Suite de pruebas `CA-1` a `CA-7` para jerarquia de superficies, interaccion por temperatura, diffs, terminal, WCAG 2.1, gobernanza cromatica y cero deriva. | `pwsh scripts/verify.ps1` OK (5 archivos, 28 pruebas) |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
