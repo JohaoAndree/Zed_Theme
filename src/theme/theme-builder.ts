@@ -44,6 +44,9 @@ function sortRecordByCodePoint<T>(record: Readonly<Record<string, T>>): Readonly
 export function buildThemeDocument(palette: SemanticPalette): ThemeDocument {
   assertValidPaletteGroup('surfaces', { ...palette.surfaces });
   assertValidPaletteGroup('neutrals', { ...palette.neutrals });
+  assertValidPaletteGroup('accents', { ...palette.accents });
+  assertValidPaletteGroup('status', { ...palette.status });
+  assertValidPaletteGroup('ansi', { ...palette.ansi });
 
   const rawColors: Record<string, HexColor> = {
     'activityBar.background': palette.surfaces.level0Frame,
