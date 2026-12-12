@@ -191,6 +191,7 @@ Se adopta la **Alternativa 1: paleta semántica completa curada en `src/palette/
 | 2026-12-11 | 1 | `3faf271` | `src/palette/semantic-palette.ts` | Completar `SemanticPalette`, `BASE_SEMANTIC_PALETTE` y `applyOpacity` | `typecheck`, `lint` y `pwsh scripts/verify.ps1` OK |
 | 2026-12-11 | 2 | `bf8a2f5` | `src/theme/theme-builder.ts` | Extender validacion Fail Fast a `accents`, `status` y `ansi` | `pwsh scripts/verify.ps1` OK (sin deriva en `themes/`) |
 | 2026-12-11 | 3 | `f15f013` | `tests/wcag-contrast.ts` | Implementar modulo WCAG 2.1 con composicion alfa `source-over` | `pwsh scripts/verify.ps1` OK |
+| 2026-12-11 | 4 | `8398340` | `tests/wcag-contrast.test.ts` | Agregar pruebas WCAG 2.1 (`CA-1`..`CA-6`) y restricciones cromaticas | `pwsh scripts/verify.ps1` OK (17 pruebas en verde) |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
