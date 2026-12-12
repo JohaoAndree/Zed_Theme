@@ -237,6 +237,7 @@ Antes de editar código, verificar `git branch --show-current` y `git status` (t
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
 | 2026-12-12 | 1 | `d63f0b3` | `src/theme/token-colors.ts` | Mapeador puro `buildTokenColors` con 5 sub-constructores y estilos de fuentes | `typecheck`, `lint` y `verify.ps1` OK |
+| 2026-12-12 | 2 | `523efe6` | `src/theme/semantic-token-colors.ts` | Mapeador puro `buildSemanticTokenColors` con paridad de roles e italicas | `typecheck`, `lint` y `verify.ps1` OK |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
