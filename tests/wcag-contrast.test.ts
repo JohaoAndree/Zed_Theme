@@ -143,11 +143,11 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
       expect(red === green && green === blue, `Tinte no neutro en ${tokenKey}`).toBe(true);
     }
 
-    const lum0 = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level0Frame);
-    const lum1 = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level1Focus);
-    const lum2 = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level2Elevated);
-    expect(lum0).toBeLessThan(lum1);
-    expect(lum1).toBeLessThan(lum2);
+    const level0Luminance = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level0Frame);
+    const level1Luminance = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level1Focus);
+    const level2Luminance = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level2Elevated);
+    expect(level0Luminance).toBeLessThan(level1Luminance);
+    expect(level1Luminance).toBeLessThan(level2Luminance);
   });
 
   it('CA-2: ningun token usa morado/violeta y rojo/coral esta restringido a errores, eliminaciones y ansiRed', () => {
@@ -177,7 +177,7 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
     expect(detectedRedTokens.sort()).toEqual([...allowedRedTokens].sort());
   });
 
-  it('CA-3: applyOpacity genera #rrggbbaa en minúsculas y rechaza Fail Fast entradas invalidas', () => {
+  it('CA-3: applyOpacity genera #rrggbbaa en minusculas y rechaza Fail Fast entradas invalidas', () => {
     const baseColor = BASE_SEMANTIC_PALETTE.accents.amberGold;
     expect(applyOpacity(baseColor, ZERO_OPACITY)).toBe(`${baseColor}00`);
     expect(applyOpacity(baseColor, HALF_OPACITY)).toBe(`${baseColor}80`);
