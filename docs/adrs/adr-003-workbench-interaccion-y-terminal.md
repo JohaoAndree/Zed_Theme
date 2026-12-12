@@ -372,6 +372,7 @@ Se adopta la **Alternativa 1**: implementar el mapeador puro `buildWorkbenchColo
 <!-- Solo Implementación. Una fila al cerrar cada paso (en commit separado docs(adr-003): registrar avance del paso N), listando los commits atómicos del paso. -->
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
+| 12-12-2026 | 1 | `bcab368` | `src/theme/workbench-colors.ts` | Mapeador puro `buildWorkbenchColors` con los 7 dominios visuales, opacidades nombradas y restriccion de rojo/morado. | `npm run typecheck`, `npm run lint` y `pwsh scripts/verify.ps1` OK |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
