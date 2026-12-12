@@ -3,8 +3,8 @@
  */
 
 import {
-  HEX_COLOR_PATTERN,
   OPAQUE_HEX_COLOR_PATTERN,
+  isValidHexColor,
   type HexColor,
 } from '../src/palette/semantic-palette.js';
 
@@ -66,6 +66,10 @@ interface RgbChannels {
   readonly blue: number;
 }
 
+function isOpaqueHexColor(value: string): value is HexColor {
+  return OPAQUE_HEX_COLOR_PATTERN.test(value);
+}
+
 function parseRgbChannels(opaqueHex: string): RgbChannels {
   return {
     red: Number.parseInt(opaqueHex.slice(RED_SLICE_START, RED_SLICE_END), HEX_RADIX),
@@ -120,23 +124,23 @@ export function compositeAlphaOverOpaque(
   foregroundHex: string,
   backgroundHex: string,
 ): HexColor {
-  if (!HEX_COLOR_PATTERN.test(foregroundHex)) {
+  if (!isValidHexColor(foregroundHex)) {
     throw new Error(
       `El primer plano "${foregroundHex}" debe cumplir el formato hexadecimal #rrggbb o #rrggbbaa en minusculas.`,
     );
   }
-  if (!OPAQUE_HEX_COLOR_PATTERN.test(backgroundHex)) {
+  if (!isOpaqueHexColor(backgroundHex)) {
     throw new Error(
       `El fondo "${backgroundHex}" debe ser un hexadecimal opaco valido en formato #rrggbb.`,
     );
   }
 
   if (foregroundHex.length === OPAQUE_HEX_LENGTH) {
-    return foregroundHex as HexColor;
+    return foregroundHex;
   }
 
-  const fg = parseRgbChannels(foregroundHex);
-  const bg = parseRgbChannels(backgroundHex);
+  const foregroundChannels = parseRgbChannels(foregroundHex);
+  const backgroundChannels = parseRgbChannels(backgroundHex);
   const alphaByte = Number.parseInt(
     foregroundHex.slice(ALPHA_SLICE_START, ALPHA_SLICE_END),
     HEX_RADIX,
@@ -144,11 +148,17 @@ export function compositeAlphaOverOpaque(
   const alpha = alphaByte / MAX_CHANNEL_BYTE;
   const inverseAlpha = 1 - alpha;
 
-  const compositedRed = formatChannelByte(fg.red * alpha + bg.red * inverseAlpha);
-  const compositedGreen = formatChannelByte(fg.green * alpha + bg.green * inverseAlpha);
-  const compositedBlue = formatChannelByte(fg.blue * alpha + bg.blue * inverseAlpha);
+  const compositedRed = formatChannelByte(
+    foregroundChannels.red * alpha + backgroundChannels.red * inverseAlpha,
+  );
+  const compositedGreen = formatChannelByte(
+    foregroundChannels.green * alpha + backgroundChannels.green * inverseAlpha,
+  );
+  const compositedBlue = formatChannelByte(
+    foregroundChannels.blue * alpha + backgroundChannels.blue * inverseAlpha,
+  );
 
-  return `#${compositedRed}${compositedGreen}${compositedBlue}` as HexColor;
+  return `#${compositedRed}${compositedGreen}${compositedBlue}`;
 }
 
 /**
@@ -185,13 +195,23 @@ export function evaluateContrast(
       `El umbral minimo de contraste "${String(minRatio)}" debe ser un numero finito mayor o igual a ${String(MIN_CONTRAST_RATIO)}.`,
     );
   }
+  if (!isValidHexColor(foregroundHex)) {
+    throw new Error(
+      `El primer plano "${foregroundHex}" debe cumplir el formato hexadecimal #rrggbb o #rrggbbaa en minusculas.`,
+    );
+  }
+  if (!isOpaqueHexColor(backgroundHex)) {
+    throw new Error(
+      `El fondo "${backgroundHex}" debe ser un hexadecimal opaco valido en formato #rrggbb.`,
+    );
+  }
 
   const compositedForeground = compositeAlphaOverOpaque(foregroundHex, backgroundHex);
   const ratio = calculateContrastRatio(compositedForeground, backgroundHex);
 
   return {
-    foreground: foregroundHex as HexColor,
-    background: backgroundHex as HexColor,
+    foreground: foregroundHex,
+    background: backgroundHex,
     compositedForeground,
     ratio,
     minRatio,
