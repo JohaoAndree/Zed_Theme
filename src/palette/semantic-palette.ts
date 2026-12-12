@@ -104,7 +104,7 @@ export function applyOpacity(color: HexColor, opacity: number): HexColor {
   const alphaHex = Math.round(opacity * MAX_ALPHA_BYTE)
     .toString(16)
     .padStart(2, '0');
-  return `${color}${alphaHex}` as HexColor;
+  return `${color}${alphaHex}`;
 }
 
 /** Paleta semantica base inmutable en carbon neutro puro. */
