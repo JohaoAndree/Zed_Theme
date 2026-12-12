@@ -2,7 +2,7 @@
 
 <!-- Template-Version: 2.4.1. Archivo: docs/adrs/adr-002-paleta-semantica-y-contraste-wcag.md -->
 
-- Estado: Accepted (aprobado el 11-12-2026)
+- Estado: Implemented (12-12-2026)
 - Etapa: E1
 - Riesgo: Bajo
 - Depende de: ADR-001
