@@ -2,7 +2,7 @@
 
 <!-- Template-Version: 2.4.0. Archivo: docs/adrs/adr-001-bootstrap-y-generador-base.md -->
 
-- Estado: Accepted (aprobado el 09-12-2026)
+- Estado: Implemented (10-12-2026)
 - Etapa: E1
 - Riesgo: Medio
 - Depende de: —
