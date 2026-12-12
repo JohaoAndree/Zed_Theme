@@ -11,6 +11,7 @@ import {
   type SemanticPalette,
 } from '../src/palette/semantic-palette.js';
 import { buildThemeDocument } from '../src/theme/theme-builder.js';
+import { convertHexToHsl, isPurpleHue, isRedCoralHue } from './color-hue.js';
 import {
   calculateContrastRatio,
   calculateRelativeLuminance,
@@ -20,15 +21,6 @@ import {
 } from './wcag-contrast.js';
 
 const HEX_RADIX = 16;
-const MAX_CHANNEL_BYTE = 255;
-const HUE_DEGREES_PER_SECTOR = 60;
-const FULL_HUE_DEGREES = 360;
-const GREEN_SECTOR_OFFSET = 2;
-const BLUE_SECTOR_OFFSET = 4;
-const PURPLE_HUE_MIN = 255;
-const PURPLE_HUE_MAX = 330;
-const RED_LOW_HUE_MAX = 15;
-const RED_HIGH_HUE_MIN = 345;
 const ANSI_SLOT_COUNT = 16;
 const W3C_MAX_CONTRAST_RATIO = 21;
 const W3C_MIN_CONTRAST_RATIO = 1;
@@ -47,11 +39,6 @@ const GREEN_SLICE_END = 5;
 const BLUE_SLICE_START = 5;
 const BLUE_SLICE_END = 7;
 
-interface HslColor {
-  readonly hue: number;
-  readonly saturation: number;
-}
-
 function toSyntheticHex(digits: string): HexColor {
   return `#${digits}`;
 }
@@ -62,37 +49,6 @@ function parseByteChannels(opaqueHex: HexColor): readonly [number, number, numbe
     Number.parseInt(opaqueHex.slice(GREEN_SLICE_START, GREEN_SLICE_END), HEX_RADIX),
     Number.parseInt(opaqueHex.slice(BLUE_SLICE_START, BLUE_SLICE_END), HEX_RADIX),
   ];
-}
-
-function convertHexToHsl(opaqueHex: HexColor): HslColor {
-  const [redByte, greenByte, blueByte] = parseByteChannels(opaqueHex);
-  const red = redByte / MAX_CHANNEL_BYTE;
-  const green = greenByte / MAX_CHANNEL_BYTE;
-  const blue = blueByte / MAX_CHANNEL_BYTE;
-
-  const maxChannel = Math.max(red, green, blue);
-  const minChannel = Math.min(red, green, blue);
-  const delta = maxChannel - minChannel;
-
-  if (delta === 0) {
-    return { hue: 0, saturation: 0 };
-  }
-
-  const lightness = (maxChannel + minChannel) / 2;
-  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-
-  let rawHue: number;
-  if (maxChannel === red) {
-    rawHue = ((green - blue) / delta) % 6;
-  } else if (maxChannel === green) {
-    rawHue = (blue - red) / delta + GREEN_SECTOR_OFFSET;
-  } else {
-    rawHue = (red - green) / delta + BLUE_SECTOR_OFFSET;
-  }
-
-  const normalizedHue =
-    (rawHue * HUE_DEGREES_PER_SECTOR + FULL_HUE_DEGREES) % FULL_HUE_DEGREES;
-  return { hue: normalizedHue, saturation };
 }
 
 function flattenPaletteTokens(
@@ -160,16 +116,17 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
     const detectedRedTokens: string[] = [];
 
     for (const [tokenPath, hexColor] of flattenPaletteTokens(BASE_SEMANTIC_PALETTE)) {
-      const { hue, saturation } = convertHexToHsl(hexColor);
-      if (saturation === 0) {
+      const hslColor = convertHexToHsl(hexColor);
+      if (hslColor.saturation === 0) {
         continue;
       }
 
-      const isPurpleBand = hue >= PURPLE_HUE_MIN && hue <= PURPLE_HUE_MAX;
-      expect(isPurpleBand, `Tono morado prohibido en ${tokenPath} (hue=${hue})`).toBe(false);
+      expect(
+        isPurpleHue(hslColor),
+        `Tono morado prohibido en ${tokenPath} (hue=${hslColor.hue})`,
+      ).toBe(false);
 
-      const isRedBand = hue <= RED_LOW_HUE_MAX || hue >= RED_HIGH_HUE_MIN;
-      if (isRedBand) {
+      if (isRedCoralHue(hslColor)) {
         detectedRedTokens.push(tokenPath);
       }
     }

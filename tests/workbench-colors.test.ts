@@ -15,7 +15,9 @@ import {
 import { serializeThemeDocument } from '../src/theme/json-serializer.js';
 import { buildThemeDocument } from '../src/theme/theme-builder.js';
 import type { WorkbenchColors } from '../src/theme/theme-document.js';
+import { buildTokenColors } from '../src/theme/token-colors.js';
 import { buildWorkbenchColors } from '../src/theme/workbench-colors.js';
+import { convertHexToHsl, isPurpleHue, isRedCoralHue } from './color-hue.js';
 import {
   WCAG_AA_LARGE_CONTRAST,
   WCAG_AA_NORMAL_CONTRAST,
@@ -31,20 +33,8 @@ const HEX_RADIX = 16;
 const MAX_CHANNEL_BYTE = 255;
 const RGB_BASE_LENGTH = 7;
 const FULL_HEX_WITH_ALPHA_LENGTH = 9;
-const RED_START = 1;
-const RED_END = 3;
-const GREEN_START = 3;
-const GREEN_END = 5;
-const BLUE_START = 5;
-const BLUE_END = 7;
 const ALPHA_START = 7;
 const ALPHA_END = 9;
-const HUE_SEGMENT_DEGREES = 60;
-const FULL_CIRCLE_DEGREES = 360;
-const PURPLE_HUE_MIN = 255;
-const PURPLE_HUE_MAX = 330;
-const RED_LOW_HUE_MAX = 15;
-const RED_HIGH_HUE_MIN = 345;
 
 const ALLOWED_RED_CORAL_KEYS = new Set<string>([
   'errorForeground',
@@ -71,35 +61,6 @@ function extractAlphaByte(color: HexColor): number {
     return MAX_CHANNEL_BYTE;
   }
   return Number.parseInt(color.slice(ALPHA_START, ALPHA_END), HEX_RADIX);
-}
-
-function computeHueAndSaturation(color: HexColor): { readonly hue: number; readonly saturation: number } {
-  const red = Number.parseInt(color.slice(RED_START, RED_END), HEX_RADIX) / MAX_CHANNEL_BYTE;
-  const green = Number.parseInt(color.slice(GREEN_START, GREEN_END), HEX_RADIX) / MAX_CHANNEL_BYTE;
-  const blue = Number.parseInt(color.slice(BLUE_START, BLUE_END), HEX_RADIX) / MAX_CHANNEL_BYTE;
-
-  const maxChannel = Math.max(red, green, blue);
-  const minChannel = Math.min(red, green, blue);
-  const delta = maxChannel - minChannel;
-
-  if (delta === 0) {
-    return { hue: 0, saturation: 0 };
-  }
-
-  const lightness = (maxChannel + minChannel) / 2;
-  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-
-  let rawHue: number;
-  if (maxChannel === red) {
-    rawHue = ((green - blue) / delta) % 6;
-  } else if (maxChannel === green) {
-    rawHue = (blue - red) / delta + 2;
-  } else {
-    rawHue = (red - green) / delta + 4;
-  }
-
-  const hue = (rawHue * HUE_SEGMENT_DEGREES + FULL_CIRCLE_DEGREES) % FULL_CIRCLE_DEGREES;
-  return { hue, saturation };
 }
 
 function requireColor(colors: WorkbenchColors, key: string): HexColor {
@@ -353,21 +314,20 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
       expect(VSCODE_COLOR_KEY_PATTERN.test(key), `Clave invalida: ${key}`).toBe(true);
       expect(HEX_COLOR_PATTERN.test(value), `Color invalido en ${key}: ${value}`).toBe(true);
 
-      const { hue, saturation } = computeHueAndSaturation(value);
-      if (saturation === 0) {
+      const hslColor = convertHexToHsl(value);
+      if (hslColor.saturation === 0) {
         continue;
       }
 
-      const isPurple = hue >= PURPLE_HUE_MIN && hue <= PURPLE_HUE_MAX;
-      expect(isPurple, `Tono morado prohibido en ${key}: ${value} (hue=${hue.toFixed(1)})`).toBe(
-        false,
-      );
+      expect(
+        isPurpleHue(hslColor),
+        `Tono morado prohibido en ${key}: ${value} (hue=${hslColor.hue.toFixed(1)})`,
+      ).toBe(false);
 
-      const isRedCoral = hue <= RED_LOW_HUE_MAX || hue >= RED_HIGH_HUE_MIN;
-      if (isRedCoral) {
+      if (isRedCoralHue(hslColor)) {
         expect(
           ALLOWED_RED_CORAL_KEYS.has(key),
-          `Rojo/coral no autorizado en ${key}: ${value} (hue=${hue.toFixed(1)})`,
+          `Rojo/coral no autorizado en ${key}: ${value} (hue=${hslColor.hue.toFixed(1)})`,
         ).toBe(true);
       }
     }
@@ -387,7 +347,7 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
       left < right ? -1 : left > right ? 1 : 0,
     );
     expect(documentKeys).toEqual(sortedKeys);
-    expect(document.tokenColors).toEqual([]);
+    expect(document.tokenColors).toEqual(buildTokenColors(BASE_SEMANTIC_PALETTE));
 
     const themeFilePath = path.join(REPO_ROOT, THEME_OUTPUT_RELATIVE_PATH);
     const diskContent = readFileSync(themeFilePath, 'utf8');
