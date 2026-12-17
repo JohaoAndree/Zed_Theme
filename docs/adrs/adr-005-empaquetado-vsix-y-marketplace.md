@@ -185,6 +185,7 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
 <!-- Solo Implementación. Una fila al cerrar cada paso (en commit separado docs(<id>): registrar avance del paso N), listando los commits atómicos del paso. -->
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
+| 2026-12-17 | 1 | `d11b38f`, `661c65c` | `package.json`, `package-lock.json`, `.vscodeignore`, `LICENSE`, `CHANGELOG.md`, `README.md` | Manifiesto declarativo de extension, `@vscode/vsce@4.1.1`, `.vscodeignore` deny-by-default y documentacion base (`LICENSE`, `CHANGELOG.md`, `README.md`) | `npx vsce ls --no-dependencies` (5 archivos), `npm audit --audit-level=high` (0 high/critical) y `pwsh scripts/verify.ps1` OK |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
