@@ -177,7 +177,7 @@ Los siguientes términos fijan el vocabulario común desde este documento hasta 
   - Mapeo completo de Workbench (3 niveles, selección azul cielo, `selectionHighlight` con borde nítido, búsqueda ámbar/naranja, diffs doble intensidad, terminal Nivel 0 + ANSI).
   - Reglas de sintaxis TextMate y Semantic Highlighting para Python, Markdown, PowerShell, JSON, YAML, TypeScript y Diff/Git, con `italic` en comentarios, keywords y parámetros.
   - Suite de pruebas Vitest: contraste WCAG 2.1, validación de esquema JSON de VS Code, determinismo, idempotencia y chequeo de no-deriva.
-  - Empaquetado `.vsix` limpio con `@vscode/vsce`, `.vscodeignore` y metadatos listos para instalación local y publicación en VS Code Marketplace.
+  - Empaquetado `.vsix` limpio con `@vscode/vsce`, `.vscodeignore` estricto *deny-by-default*, configuración de previsualización en Extension Development Host (`F5`), kit de demo visual local `demo/` (7 lenguajes prioritarios + checklist de inspección, excluido del `.vsix`) y documentación/licencia base listos para revisión visual en vivo, instalación local y preparación de publicación manual en VS Code Marketplace (con compuerta opcional de ajuste visual fino antes de capturas finales y publicación).
 * **Fuera de Alcance de la Etapa Actual (`E2+`):**
   - Variantes adicionales del tema (versión clara, alto contraste extremo, versión sin itálicas).
   - Extensión con código runtime en VS Code (comandos interactivos, configuración dinámica de intensidad o cambio en caliente).
@@ -196,7 +196,7 @@ flowchart LR
     ADR002["ADR-002: Paleta Semantica y WCAG (Bajo)"]
     ADR003["ADR-003: Workbench, Interaccion y Terminal (Bajo)"]
     ADR004["ADR-004: Sintaxis TextMate y Semantica (Bajo)"]
-    ADR005["ADR-005: Empaquetado VSIX y Marketplace (Medio)"]
+    ADR005["ADR-005: Empaquetado VSIX, Demo Local y Marketplace (Medio)"]
 
     ADR001 --> ADR002
     ADR002 --> ADR003
@@ -212,8 +212,10 @@ flowchart LR
 | **ADR-001** | `bootstrap-y-generador-base` | `E1` | Bootstrap del entorno y generador determinista base | `Implemented (10-12-2026)` | Medio | — | Bootstrap Node.js `>= 22.13.0` (LTS activo) + TypeScript estricto + ESLint + Vitest, `scripts/verify.ps1` operativo en verde, contratos base (`SemanticPalette`, `ThemeDocument`, `ThemeBuilder`, `JsonSerializer`), CLI de compilación determinista y pruebas iniciales de determinismo, idempotencia y no-deriva. |
 | **ADR-002** | `paleta-semantica-y-contraste-wcag` | `E1` | Paleta semántica carbón neutro y contraste WCAG 2.1 | `Implemented (12-12-2026)` | Bajo | ADR-001 | Definición completa de `SemanticPalette` (3 superficies carbón neutro `level0Frame`/`level1Focus`/`level2Elevated`, neutros, tétrada base, cian hielo, estados con rojo/coral restringido y 16 slots `terminal.ansi*` para Oh My Posh) y módulo/suite de pruebas WCAG 2.1 (`calculateContrastRatio` con composición alfa). |
 | **ADR-003** | `workbench-interaccion-y-terminal` | `E1` | Mapeo de Workbench, interacción por temperatura y terminal | `Implemented (12-12-2026)` | Bajo | ADR-002 | Mapeador puro `buildWorkbenchColors(palette)`: 3 niveles de superficie, bordes, contraste interactivo por temperatura (selección azul cielo, `selectionHighlight` con borde nítido, búsqueda ámbar/naranja), diffs en doble intensidad, Git, diagnósticos y terminal Nivel 0 + ANSI, con pruebas WCAG y de esquema. |
-| **ADR-004** | `sintaxis-textmate-y-resaltado-semantico` | `E1` | Reglas de sintaxis TextMate y resaltado semántico | `Accepted (aprobado el 12-12-2026)` | Bajo | ADR-002 | Mapeadores puros `buildTokenColors(palette)` y `buildSemanticTokenColors(palette)` con `semanticHighlighting: true` para Python, Markdown, PowerShell, JSON, YAML, TypeScript y Diff/Git; roles estrictos de la tétrada + cian hielo, cero morado, `italic` en comentarios/keywords/parámetros y validación WCAG + esquema VS Code. |
-| **ADR-005** | `empaquetado-vsix-y-marketplace` | `E1` | Empaquetado VSIX limpio y preparación para Marketplace | `Planned` | Medio | ADR-003, ADR-004 | Manifiesto de extensión (`name: "zed-carbon-theme"`, `displayName: "Zed Carbon Theme"`, `contributes.themes`), `@vscode/vsce` como `devDependency`, `.vscodeignore` estricto, activos/documentación del Marketplace y verificación automatizada de contenido limpio del `.vsix`. |
+| **ADR-004** | `sintaxis-textmate-y-resaltado-semantico` | `E1` | Reglas de sintaxis TextMate y resaltado semántico | `Implemented (12-12-2026)` | Bajo | ADR-002 | Mapeadores puros `buildTokenColors(palette)` y `buildSemanticTokenColors(palette)` con `semanticHighlighting: true` para Python, Markdown, PowerShell, JSON, YAML, TypeScript y Diff/Git; roles estrictos de la tétrada + cian hielo, cero morado, `italic` en comentarios/keywords/parámetros y validación WCAG + esquema VS Code. |
+| **ADR-005** | `empaquetado-vsix-y-marketplace` | `E1` | Empaquetado VSIX limpio, demo visual local y preparación para Marketplace | `Accepted (aprobado el 17-12-2026)` | Medio | ADR-003, ADR-004 | Manifiesto de extensión (`name: "zed-carbon-theme"`, `displayName: "Zed Carbon Theme"`, `publisher: "JohaoAndree"`, `engines.vscode: "^1.90.0"`, `contributes.themes`), `@vscode/vsce` como `devDependency`, `.vscodeignore` *deny-by-default*, configuración de Extension Development Host (`.vscode/launch.json`), kit de muestras visuales `demo/` (7 lenguajes prioritarios + checklist, excluido del `.vsix`), documentación/licencia base en inglés (`README.md`, `CHANGELOG.md`, `LICENSE`) y verificación automatizada del `.vsix` real. |
+
+> **Compuerta de validación visual (Opción A):** Tras implementar `ADR-005`, el Responsable evaluará el tema en vivo en VS Code (`F5` sobre `demo/` o instalación local del `.vsix` con su prompt Oh My Posh). De requerirse ajustes cromáticos o de interacción, se abrirá un `ADR-006` (Riesgo Bajo) sobre `src/palette/` y `src/theme/` antes de tomar capturas finales, agregar icono y ejecutar la publicación manual en el Marketplace.
 
 ---
 
@@ -225,3 +227,4 @@ flowchart LR
 * **11-12-2026:** Cierre de ADR-001 (`Implemented (10-12-2026)`) y aprobación de ADR-002 (`Accepted`, paleta semántica carbón neutro completa y módulo de contraste WCAG 2.1).
 * **12-12-2026:** Cierre de ADR-002 (`Implemented (12-12-2026)`) y aprobación de ADR-003 (`Accepted`, mapeo de Workbench, interacción por temperatura y terminal integrada).
 * **12-12-2026:** Cierre de ADR-003 (`Implemented (12-12-2026)`) y aprobación de ADR-004 (`Accepted`, sintaxis TextMate, resaltado semántico y resolución de `REV-1`).
+* **17-12-2026:** Cierre de ADR-004 (`Implemented (12-12-2026)`), adopción de la Opción A en la hoja de ruta (kit de demo visual local y lanzamiento F5 dentro de ADR-005 con compuerta de ajuste visual previa a capturas y publicación manual) y aprobación de ADR-005 (`Accepted`, empaquetado VSIX, demo visual local y documentación pública en inglés para Marketplace).
