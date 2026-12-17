@@ -1,0 +1,25 @@
+{
+  "themeName": "Zed Carbon Theme",
+  "version": "0.1.0",
+  "accessibility": {
+    "wcagLevel": "AA",
+    "minNormalTextRatio": 4.5,
+    "minNonTextRatio": 3.0,
+    "verified": true
+  },
+  "surfaces": {
+    "level0": "frame",
+    "level1": "focus",
+    "level2": "elevated",
+    "customBackground": null
+  },
+  "priorityLanguages": [
+    "python",
+    "markdown",
+    "powershell",
+    "json",
+    "yaml",
+    "typescript",
+    "diff"
+  ]
+}

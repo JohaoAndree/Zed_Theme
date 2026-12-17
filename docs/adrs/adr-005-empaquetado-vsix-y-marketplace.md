@@ -92,6 +92,7 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
   - `dependencies` de runtime, `main`, `browser`, `activationEvents` o código ejecutable dentro de la extensión.
 - **Dependencias autorizadas (pre-validadas en vivo en el registro npm el 17-12-2026):**
   - `@vscode/vsce@4.1.1` (registro oficial npm, solo en `devDependencies`, licencia `MIT`, `engines.node: ">= 22"` compatible con `>= 22.13.0` y CI Node 22 LTS, sin `peerDependencies` ni aviso de deprecación; debe mantener `npm audit --audit-level=high` en verde tras `npm install`).
+  - (E-3) Transitivas de `@vscode/vsce@4.1.1` aceptadas por el Responsable como herramienta de desarrollo, sin llegar al `.vsix`: `@vscode/vsce-sign@2.1.1` y sus binarios por plataforma (licencia propietaria de Microsoft y `postinstall` que copia o descarga un binario desde npm), y paquetes con licencias `Artistic-2.0`, `BlueOak-1.0.0` y `0BSD`.
   - Dependencias de runtime (`dependencies`): **ninguna** (`dependencies` ausente en `package.json`).
 
 ### 8. Pasos de implementación
@@ -156,7 +157,7 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
    - Verificación del paso: `npx vsce ls --no-dependencies` (confirmando que no aparece ningún archivo de `demo/` ni `.vscode/launch.json`), `npm run lint` y `pwsh scripts/verify.ps1`.
 
 3. **Paso 3 — Suite automatizada de verificación de manifiesto, demo y empaquetado `.vsix` real:**
-   - Crear / modificar: `tests/vsix-packaging.test.ts`
+   - Crear / modificar: `tests/vsix-packaging.test.ts`, `vitest.config.ts` (E-2)
    - Referencia (solo lectura): `package.json`, `.vscodeignore`, `.vscode/launch.json`, `src/theme/theme-document.ts`, `src/cli/build-theme.ts`, `tests/theme-generator.test.ts`, `tests/theme-generator-boundaries.test.ts`
    - Cambios / Contratos mínimos:
      - Escribir `tests/vsix-packaging.test.ts` sin literales hexadecimales (`#RRGGBB` / `#RRGGBBAA`), sin `any`, sin supresiones y con JSDoc en español sin tildes.
@@ -164,9 +165,11 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
      - Implementar una función pura acotada `listZipEntryPaths(zipBytes: Buffer): string[]` (sin dependencias externas) que localice el registro *End of Central Directory* (firma `0x06054b50`), recorra los encabezados del *Central Directory* (firma `0x02014b50`) y devuelva la lista normalizada de rutas contenidas en el `.vsix`, lanzando `Error` explícito si el buffer no corresponde a un archivo ZIP válido.
      - Ejecutar el empaquetado real (`vsce package --no-dependencies --out <tempDir>/zed-carbon-theme.vsix`) dentro de un directorio temporal (`mkdtempSync(path.join(os.tmpdir(), 'zed-carbon-vsix-'))`), limpiando siempre el directorio temporal en bloque `finally` (sin dejar `.vsix` en la raíz del repositorio) y especificando timeout de `30_000` ms en el caso `it(...)` correspondiente.
      - Cubrir explícitamente los criterios `CA-1`, `CA-2`, `CA-3`, `CA-4`, `CA-5`, `CA-SEC-1`, `CA-SEC-2` y `CA-SEC-4` (incluyendo casos negativos: ausencia de archivos prohibidos y ejecutables tanto en `vsce ls` como en el `.vsix` real, y ausencia de `dependencies`/`main`/`browser`/`activationEvents`/hexadecimales en `package.json`).
+     - (E-2) En `vitest.config.ts`, agregar `fileParallelism: false` para ejecutar los archivos de prueba en serie: `vsce package` ejecuta `vscode:prepublish` y reescribe `themes/` mientras otros archivos de prueba lo leen.
    - Unidades de commit esperadas:
      1. `test(adr-005): agregar pruebas de manifiesto, demo y empaquetado vsix` (`tests/vsix-packaging.test.ts`)
-     2. `docs(adr-005): registrar avance del paso 3` (sección 10 de este ADR)
+     2. `chore(adr-005): serializar archivos de prueba en vitest para evitar carrera` (`vitest.config.ts`, E-2)
+     3. `docs(adr-005): registrar avance del paso 3` (sección 10 de este ADR)
    - Cubre: `CA-1`, `CA-2`, `CA-3`, `CA-4`, `CA-5`, `CA-SEC-1`, `CA-SEC-2`, `CA-SEC-4`.
    - Verificación del paso: `npm test`, `pwsh scripts/verify.ps1` y comprobar con `git status --short` que no quedan artefactos `.vsix` ni archivos temporales en el árbol de trabajo.
 
@@ -175,7 +178,7 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
 - `CA-2`: `.vscodeignore` comienza con la regla de denegación global `**` y `vsce ls --no-dependencies` devuelve exactamente los 5 archivos permitidos (`CHANGELOG.md`, `LICENSE`, `README.md`, `package.json`, `themes/zed-carbon-color-theme.json`). Verificación: `npx vsce ls --no-dependencies` y prueba `CA-2` en `tests/vsix-packaging.test.ts`.
 - `CA-3`: `.gitignore` permite versionar `.vscode/launch.json`, y `.vscode/launch.json` define una configuración válida `extensionHost` que lanza `${workspaceFolder}/demo` con `--extensionDevelopmentPath=${workspaceFolder}`. Verificación: prueba `CA-3` en `tests/vsix-packaging.test.ts`.
 - `CA-4`: Existen los 7 archivos de muestra en `demo/` (`python-sample.py`, `markdown-sample.md`, `powershell-sample.ps1`, `json-sample.json`, `yaml-sample.yaml`, `typescript-sample.ts`, `diff-sample.diff`) más `demo/CHECKLIST-VISUAL.md` con contenido no vacío, `eslint.config.mjs` ignora `demo/**`, y `npm run lint` pasa sin errores ni advertencias sobre `demo/`. Verificación: `npm run lint` y prueba `CA-4` en `tests/vsix-packaging.test.ts`.
-- `CA-5`: Ejecutar `vsce package --no-dependencies --out <tempDir>/zed-carbon-theme.vsix` produce un archivo ZIP válido que contiene únicamente los metadatos VSIX (`[Content_Types].xml`, `extension.vsixmanifest`) y exactamente los 5 archivos permitidos bajo `extension/`, sin generar deriva en `themes/` ni dejar `.vsix` residuales en el repositorio. Verificación: prueba `CA-5` en `tests/vsix-packaging.test.ts` y `pwsh scripts/verify.ps1`.
+- `CA-5`: Ejecutar `vsce package --no-dependencies --out <tempDir>/zed-carbon-theme.vsix` produce un archivo ZIP válido que contiene únicamente los metadatos VSIX (`[Content_Types].xml`, `extension.vsixmanifest`) y exactamente los 5 archivos permitidos bajo `extension/`, con los nombres que normaliza `@vscode/vsce@4.1.1` (`extension/LICENSE.txt`, `extension/changelog.md`, `extension/package.json`, `extension/readme.md`, `extension/themes/zed-carbon-color-theme.json`), sin generar deriva en `themes/` ni dejar `.vsix` residuales en el repositorio. Verificación: prueba `CA-5` en `tests/vsix-packaging.test.ts` y `pwsh scripts/verify.ps1`.
 - `CA-SEC-1`: Caso negativo — ni `vsce ls --no-dependencies` ni las entradas del archivo `.vsix` empaquetado contienen rutas bajo `src/`, `tests/`, `docs/`, `demo/`, `scripts/`, `dist/`, `node_modules/`, `.git/`, `.vscode/`, `.github/`, ni archivos `.env*`, `AGENTS.md`, `package-lock.json`, `eslint.config.mjs`, `tsconfig*.json` o `vitest.config.ts`. Verificación: prueba `CA-SEC-1` en `tests/vsix-packaging.test.ts`.
 - `CA-SEC-2`: Caso negativo — `package.json` no declara `dependencies`, `main`, `browser`, `activationEvents` ni literales hexadecimales, y el archivo `.vsix` no incluye ningún archivo con extensión ejecutable o fuente (`.js`, `.mjs`, `.cjs`, `.ts`, `.ps1`, `.sh`, `.cmd`, `.bat`). Verificación: prueba `CA-SEC-2` en `tests/vsix-packaging.test.ts`.
 - `CA-SEC-3`: `@vscode/vsce@4.1.1` queda fijado en `package-lock.json` con licencia MIT verificada y `npm audit --audit-level=high` pasa con cero vulnerabilidades altas o críticas. Verificación: `npm audit --audit-level=high` dentro de `pwsh scripts/verify.ps1`.
@@ -185,8 +188,15 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
 <!-- Solo Implementación. Una fila al cerrar cada paso (en commit separado docs(<id>): registrar avance del paso N), listando los commits atómicos del paso. -->
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
+| 2026-12-17 | 1 | `d11b38f`, `661c65c` | `package.json`, `package-lock.json`, `.vscodeignore`, `LICENSE`, `CHANGELOG.md`, `README.md` | Manifiesto declarativo de extension, `@vscode/vsce@4.1.1`, `.vscodeignore` deny-by-default y documentacion base (`LICENSE`, `CHANGELOG.md`, `README.md`) | `npx vsce ls --no-dependencies` (5 archivos), `npm audit --audit-level=high` (0 high/critical) y `pwsh scripts/verify.ps1` OK |
+| 2026-12-17 | 2 | `503432d`, `dc33a49` | `.gitignore`, `.vscode/launch.json`, `eslint.config.mjs`, `demo/**` | Lanzador `F5` Extension Development Host, exclusion `demo/**` en ESLint, 7 muestras sinteticas y `demo/CHECKLIST-VISUAL.md` | `npx vsce ls --no-dependencies` (sin `demo/` ni `.vscode/`), `npm run lint` y `pwsh scripts/verify.ps1` OK |
+| 2026-12-17 | 3 | `4446eb0` | `tests/vsix-packaging.test.ts` | Suite automatizada de manifiesto, demo, lector puro ZIP y empaquetado `.vsix` real con validacion negativa (`CA-1`..`CA-5`, `CA-SEC-1`, `CA-SEC-2`, `CA-SEC-4`) | `pwsh scripts/verify.ps1` OK (8 archivos, 44 pruebas, 0 fugas, 0 deriva) |
+| 2026-12-17 | r1 (correccion) | `571144f`, `4a9319f`, `c8b4402`, `2b98774` | `README.md`, `CHANGELOG.md`, `demo/**`, `tests/vsix-packaging.test.ts`, `vitest.config.ts` | Correcciones `REV-1`..`REV-4` y `REV-6`: jerarquia de 3 superficies, demo/checklist en espanol sin tildes, JSDoc/constantes ZIP/empaquetado unico y serializacion Vitest | `pwsh scripts/verify.ps1` OK (8 archivos, 44 pruebas, 0 fugas, 0 deriva) |
 
 ### 11. Enmiendas
 <!-- Menores: Auditoría. Mayores: Arquitectura. Solo rigen en estado Aprobada; el estado lo cambia el Responsable. La Parte A nunca se enmienda: se reemplaza con un nuevo ADR. -->
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
 |---|---|---|---|---|---|---|
+| E-1 | 17-12-2026 | Menor | §9 (`CA-5`) | Enumerar los nombres exactos de las 5 entradas bajo `extension/`. Motivo: `@vscode/vsce@4.1.1` renombra `LICENSE` a `LICENSE.txt` y pasa a minusculas `README.md` y `CHANGELOG.md` dentro del `.vsix`; leido literalmente, `CA-5` contradice la salida de la herramienta elegida en §4. No cambia el conjunto de archivos ni relaja la exactitud. | Auditoría / Claude Opus 5.5 | Aprobada |
+| E-2 | 17-12-2026 | Menor | §8 (paso 3) | Incluir `vitest.config.ts` con `fileParallelism: false`. Motivo: `vsce package` reescribe `themes/` mientras otros archivos de prueba lo leen en paralelo (REV-6 de r1). Autorizado por el Responsable antes del commit `2b98774` y registrado en la ronda r2 de Auditoría a su pedido. | Auditoría / Claude Opus 5.5 | Aprobada |
+| E-3 | 17-12-2026 | Menor | §7 (dependencias autorizadas) | Registrar la aceptación de las licencias transitivas de `@vscode/vsce@4.1.1` fuera de la lista de AGENTS.md (REV-7 de r1). Autorizado por el Responsable en la ronda r2 de Auditoría, a su pedido. No agrega dependencias ni cambia el lockfile. | Auditoría / Claude Opus 5.5 | Aprobada |

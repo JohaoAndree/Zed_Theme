@@ -1,0 +1,16 @@
+# Muestra sintetica de YAML para inspeccion visual de Zed Carbon Theme
+theme:
+  id: zed-carbon-theme
+  display_name: Zed Carbon Theme
+  dark_mode: true
+  surfaces: 3
+  contrast_target: 4.5
+
+highlight_rules:
+  italic_tokens:
+    - comments
+    - keywords
+    - parameters
+  notes: |
+    Neutral carbon surfaces avoid purple/violet tints
+    and separate active selection from search matches by temperature.

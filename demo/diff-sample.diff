@@ -1,0 +1,13 @@
+diff --git a/sample-config.json b/sample-config.json
+index 1111111..2222222 100644
+--- a/sample-config.json
++++ b/sample-config.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "zed-carbon-demo",
+-  "mode": "legacy",
++  "mode": "neutral-carbon",
+   "contrastTarget": 4.5,
+-  "enableItalics": false
++  "enableItalics": true
+ }
