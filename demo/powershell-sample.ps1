@@ -1,4 +1,4 @@
-# Synthetic PowerShell sample for Zed Carbon Theme visual inspection
+# Muestra sintetica de PowerShell para inspeccion visual de Zed Carbon Theme
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
@@ -16,7 +16,7 @@ function Get-SampleManifest {
         [int]$DepthLimit
     )
 
-    # Cmdlets in amber gold, parameters/flags in terracotta orange, strings in mint
+    # Cmdlets en oro ambar, parametros/flags en naranja terracota y strings en menta
     $entries = Get-ChildItem -Path $RootPath -Depth $DepthLimit -ErrorAction SilentlyContinue
     foreach ($entry in $entries) {
         $sampleCount += 1

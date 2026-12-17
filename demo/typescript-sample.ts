@@ -1,4 +1,4 @@
-/** Synthetic TypeScript sample for Zed Carbon Theme visual inspection. */
+/** Muestra sintetica de TypeScript para inspeccion visual de Zed Carbon Theme. */
 
 export enum SurfaceElevation {
   Frame = 0,
@@ -11,7 +11,7 @@ export interface SamplePaletteEntry<TValue> {
   readonly value: TValue;
 }
 
-/** @deprecated Use `formatPaletteSummary` for semantic strikethrough inspection. */
+/** @deprecated Usar `formatPaletteSummary` para inspeccionar tachado semantico. */
 export function legacyFormatEntry(entryName: string): string {
   return `legacy:${entryName}`;
 }
@@ -23,7 +23,7 @@ export class PaletteInspector<TValue extends string | number> {
     entry: SamplePaletteEntry<TValue>,
     elevation: SurfaceElevation,
   ): string {
-    // Repeated identifier `selectedEntry` to test selection, selectionHighlight border, and Find
+    // Identificador repetido selectedEntry para probar seleccion, borde selectionHighlight y busqueda
     const selectedEntry = `${this.defaultPrefix}:${entry.tokenName}`;
     const summaryLine = `${selectedEntry}@level-${elevation}=${String(entry.value)}`;
     return summaryLine.trim();

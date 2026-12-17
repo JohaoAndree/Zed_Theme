@@ -1,4 +1,4 @@
-"""Synthetic Python sample for Zed Carbon Theme visual inspection."""
+"""Muestra sintetica de Python para inspeccion visual de Zed Carbon Theme."""
 
 from dataclasses import dataclass
 from typing import Iterable
@@ -8,7 +8,7 @@ DEFAULT_ENDPOINT_LABEL = "sample-service"
 
 
 def trace_call(tag: str):
-    """Decorator factory to test decorator highlighting."""
+    """Fabrica de decoradores para probar resaltado de decoradores."""
     def decorator(func):
         def wrapper(*args, **kwargs):
             return func(*args, **kwargs)
@@ -18,7 +18,7 @@ def trace_call(tag: str):
 
 @dataclass
 class TokenMetrics:
-    """Represents synthetic token statistics."""
+    """Representa estadisticas sinteticas de tokens."""
 
     label: str
     sample_count: int
@@ -26,11 +26,11 @@ class TokenMetrics:
 
     @trace_call("compute")
     async def compute_ratio(self, total_weight: float, offset: int = 0) -> float:
-        # Comments use italic styling with controlled contrast
+        # Los comentarios usan estilo italic con contraste controlado
         if total_weight <= 0 or not self.is_active:
             return 0.0
 
-        # Repeated identifier `target_metric` to test selection vs selectionHighlight vs Find
+        # Identificador repetido target_metric para probar seleccion vs selectionHighlight vs busqueda
         target_metric = (self.sample_count + offset) / total_weight
         adjusted_metric = target_metric * 1.25
         summary = f"{self.label}: metric={target_metric:.2f}, adjusted={adjusted_metric:.2f}"
