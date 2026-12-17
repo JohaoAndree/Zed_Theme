@@ -92,6 +92,7 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
   - `dependencies` de runtime, `main`, `browser`, `activationEvents` o código ejecutable dentro de la extensión.
 - **Dependencias autorizadas (pre-validadas en vivo en el registro npm el 17-12-2026):**
   - `@vscode/vsce@4.1.1` (registro oficial npm, solo en `devDependencies`, licencia `MIT`, `engines.node: ">= 22"` compatible con `>= 22.13.0` y CI Node 22 LTS, sin `peerDependencies` ni aviso de deprecación; debe mantener `npm audit --audit-level=high` en verde tras `npm install`).
+  - (E-3) Transitivas de `@vscode/vsce@4.1.1` aceptadas por el Responsable como herramienta de desarrollo, sin llegar al `.vsix`: `@vscode/vsce-sign@2.1.1` y sus binarios por plataforma (licencia propietaria de Microsoft y `postinstall` que copia o descarga un binario desde npm), y paquetes con licencias `Artistic-2.0`, `BlueOak-1.0.0` y `0BSD`.
   - Dependencias de runtime (`dependencies`): **ninguna** (`dependencies` ausente en `package.json`).
 
 ### 8. Pasos de implementación
@@ -198,3 +199,4 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
 |---|---|---|---|---|---|---|
 | E-1 | 17-12-2026 | Menor | §9 (`CA-5`) | Enumerar los nombres exactos de las 5 entradas bajo `extension/`. Motivo: `@vscode/vsce@4.1.1` renombra `LICENSE` a `LICENSE.txt` y pasa a minusculas `README.md` y `CHANGELOG.md` dentro del `.vsix`; leido literalmente, `CA-5` contradice la salida de la herramienta elegida en §4. No cambia el conjunto de archivos ni relaja la exactitud. | Auditoría / Claude Opus 5.5 | Aprobada |
 | E-2 | 17-12-2026 | Menor | §8 (paso 3) | Incluir `vitest.config.ts` con `fileParallelism: false`. Motivo: `vsce package` reescribe `themes/` mientras otros archivos de prueba lo leen en paralelo (REV-6 de r1). Autorizado por el Responsable antes del commit `2b98774` y registrado en la ronda r2 de Auditoría a su pedido. | Auditoría / Claude Opus 5.5 | Aprobada |
+| E-3 | 17-12-2026 | Menor | §7 (dependencias autorizadas) | Registrar la aceptación de las licencias transitivas de `@vscode/vsce@4.1.1` fuera de la lista de AGENTS.md (REV-7 de r1). Autorizado por el Responsable en la ronda r2 de Auditoría, a su pedido. No agrega dependencias ni cambia el lockfile. | Auditoría / Claude Opus 5.5 | Aprobada |
