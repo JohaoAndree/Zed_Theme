@@ -156,7 +156,7 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
    - Verificación del paso: `npx vsce ls --no-dependencies` (confirmando que no aparece ningún archivo de `demo/` ni `.vscode/launch.json`), `npm run lint` y `pwsh scripts/verify.ps1`.
 
 3. **Paso 3 — Suite automatizada de verificación de manifiesto, demo y empaquetado `.vsix` real:**
-   - Crear / modificar: `tests/vsix-packaging.test.ts`
+   - Crear / modificar: `tests/vsix-packaging.test.ts`, `vitest.config.ts` (E-2)
    - Referencia (solo lectura): `package.json`, `.vscodeignore`, `.vscode/launch.json`, `src/theme/theme-document.ts`, `src/cli/build-theme.ts`, `tests/theme-generator.test.ts`, `tests/theme-generator-boundaries.test.ts`
    - Cambios / Contratos mínimos:
      - Escribir `tests/vsix-packaging.test.ts` sin literales hexadecimales (`#RRGGBB` / `#RRGGBBAA`), sin `any`, sin supresiones y con JSDoc en español sin tildes.
@@ -164,9 +164,11 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
      - Implementar una función pura acotada `listZipEntryPaths(zipBytes: Buffer): string[]` (sin dependencias externas) que localice el registro *End of Central Directory* (firma `0x06054b50`), recorra los encabezados del *Central Directory* (firma `0x02014b50`) y devuelva la lista normalizada de rutas contenidas en el `.vsix`, lanzando `Error` explícito si el buffer no corresponde a un archivo ZIP válido.
      - Ejecutar el empaquetado real (`vsce package --no-dependencies --out <tempDir>/zed-carbon-theme.vsix`) dentro de un directorio temporal (`mkdtempSync(path.join(os.tmpdir(), 'zed-carbon-vsix-'))`), limpiando siempre el directorio temporal en bloque `finally` (sin dejar `.vsix` en la raíz del repositorio) y especificando timeout de `30_000` ms en el caso `it(...)` correspondiente.
      - Cubrir explícitamente los criterios `CA-1`, `CA-2`, `CA-3`, `CA-4`, `CA-5`, `CA-SEC-1`, `CA-SEC-2` y `CA-SEC-4` (incluyendo casos negativos: ausencia de archivos prohibidos y ejecutables tanto en `vsce ls` como en el `.vsix` real, y ausencia de `dependencies`/`main`/`browser`/`activationEvents`/hexadecimales en `package.json`).
+     - (E-2) En `vitest.config.ts`, agregar `fileParallelism: false` para ejecutar los archivos de prueba en serie: `vsce package` ejecuta `vscode:prepublish` y reescribe `themes/` mientras otros archivos de prueba lo leen.
    - Unidades de commit esperadas:
      1. `test(adr-005): agregar pruebas de manifiesto, demo y empaquetado vsix` (`tests/vsix-packaging.test.ts`)
-     2. `docs(adr-005): registrar avance del paso 3` (sección 10 de este ADR)
+     2. `chore(adr-005): serializar archivos de prueba en vitest para evitar carrera` (`vitest.config.ts`, E-2)
+     3. `docs(adr-005): registrar avance del paso 3` (sección 10 de este ADR)
    - Cubre: `CA-1`, `CA-2`, `CA-3`, `CA-4`, `CA-5`, `CA-SEC-1`, `CA-SEC-2`, `CA-SEC-4`.
    - Verificación del paso: `npm test`, `pwsh scripts/verify.ps1` y comprobar con `git status --short` que no quedan artefactos `.vsix` ni archivos temporales en el árbol de trabajo.
 
@@ -195,3 +197,4 @@ Se adopta la **Alternativa 1**: empaquetado oficial limpio mediante `@vscode/vsc
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
 |---|---|---|---|---|---|---|
 | E-1 | 17-12-2026 | Menor | §9 (`CA-5`) | Enumerar los nombres exactos de las 5 entradas bajo `extension/`. Motivo: `@vscode/vsce@4.1.1` renombra `LICENSE` a `LICENSE.txt` y pasa a minusculas `README.md` y `CHANGELOG.md` dentro del `.vsix`; leido literalmente, `CA-5` contradice la salida de la herramienta elegida en §4. No cambia el conjunto de archivos ni relaja la exactitud. | Auditoría / Claude Opus 5.5 | Aprobada |
+| E-2 | 17-12-2026 | Menor | §8 (paso 3) | Incluir `vitest.config.ts` con `fileParallelism: false`. Motivo: `vsce package` reescribe `themes/` mientras otros archivos de prueba lo leen en paralelo (REV-6 de r1). Autorizado por el Responsable antes del commit `2b98774` y registrado en la ronda r2 de Auditoría a su pedido. | Auditoría / Claude Opus 5.5 | Aprobada |
