@@ -4,7 +4,7 @@ A neutral carbon dark theme for Visual Studio Code, deterministically compiled f
 
 ## Features
 
-- **Three-Surface Neutral Carbon Hierarchy:** Distinct neutral carbon elevations separating the primary editor canvas, workbench sidebars/panels, and the integrated terminal.
+- **Three-Surface Neutral Carbon Hierarchy:** Distinct neutral carbon elevations separating the workbench frame (sidebars, panels, and integrated terminal), the primary editor focus canvas, and elevated widgets (command palette, autocomplete, and hovers).
 - **Temperature-Separated Interactions:** Cool sky-blue active selection, crisp bordered `selectionHighlight` occurrences, and warm amber/orange search match highlights so overlapping states remain immediately distinguishable.
 - **Dual-Intensity Diffs & Diagnostics:** Clear green/red diff backgrounds and foregrounds with reserved error/warning/info cues.
 - **Typography & Italics:** `italic` font style applied to comments, control/declaration keywords, and function parameters, plus strikethrough on `@deprecated` semantic tokens.
