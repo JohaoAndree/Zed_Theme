@@ -22,6 +22,7 @@ import {
 
 const HEX_RADIX = 16;
 const ANSI_SLOT_COUNT = 16;
+const NEUTRAL_TOKEN_COUNT = 13;
 const W3C_MAX_CONTRAST_RATIO = 21;
 const W3C_MIN_CONTRAST_RATIO = 1;
 const HALF_OPACITY = 0.5;
@@ -68,8 +69,8 @@ function flattenPaletteTokens(
   return tokens;
 }
 
-describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () => {
-  it('CA-1: BASE_SEMANTIC_PALETTE define los 5 grupos congelados, carbon neutro puro y jerarquia de luminancia creciente', () => {
+describe('Paleta semantica negro absoluto y verificador WCAG 2.1 (ADR-006)', () => {
+  it('CA-1: BASE_SEMANTIC_PALETTE define los 5 grupos congelados, 13 neutros acromaticos, 4 acentos y luminancia level1 < level0 < level2', () => {
     expect(Object.isFrozen(BASE_SEMANTIC_PALETTE)).toBe(true);
     expect(Object.keys(BASE_SEMANTIC_PALETTE).sort()).toEqual([
       'accents',
@@ -77,6 +78,13 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
       'neutrals',
       'status',
       'surfaces',
+    ]);
+    expect(Object.keys(BASE_SEMANTIC_PALETTE.neutrals)).toHaveLength(NEUTRAL_TOKEN_COUNT);
+    expect(Object.keys(BASE_SEMANTIC_PALETTE.accents).sort()).toEqual([
+      'iceCyan',
+      'structureCyan',
+      'vividYellow',
+      'warmGold',
     ]);
     expect(Object.keys(BASE_SEMANTIC_PALETTE.ansi)).toHaveLength(ANSI_SLOT_COUNT);
 
@@ -102,8 +110,8 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
     const level0Luminance = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level0Frame);
     const level1Luminance = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level1Focus);
     const level2Luminance = calculateRelativeLuminance(BASE_SEMANTIC_PALETTE.surfaces.level2Elevated);
-    expect(level0Luminance).toBeLessThan(level1Luminance);
-    expect(level1Luminance).toBeLessThan(level2Luminance);
+    expect(level1Luminance).toBeLessThan(level0Luminance);
+    expect(level0Luminance).toBeLessThan(level2Luminance);
   });
 
   it('CA-2: ningun token usa morado/violeta y rojo/coral esta restringido a errores, eliminaciones y ansiRed', () => {
@@ -135,7 +143,7 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
   });
 
   it('CA-3: applyOpacity genera #rrggbbaa en minusculas y rechaza Fail Fast entradas invalidas', () => {
-    const baseColor = BASE_SEMANTIC_PALETTE.accents.amberGold;
+    const baseColor = BASE_SEMANTIC_PALETTE.accents.vividYellow;
     expect(applyOpacity(baseColor, ZERO_OPACITY)).toBe(`${baseColor}00`);
     expect(applyOpacity(baseColor, HALF_OPACITY)).toBe(`${baseColor}80`);
     expect(applyOpacity(baseColor, FULL_OPACITY)).toBe(`${baseColor}ff`);
@@ -198,7 +206,10 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
     const normalContrastTokens: ReadonlyArray<readonly [string, HexColor]> = [
       ['neutrals.foreground', neutrals.foreground],
       ['neutrals.secondaryForeground', neutrals.secondaryForeground],
+      ['neutrals.silverForeground', neutrals.silverForeground],
       ['neutrals.mutedForeground', neutrals.mutedForeground],
+      ['neutrals.inactiveForeground', neutrals.inactiveForeground],
+      ['neutrals.commentForeground', neutrals.commentForeground],
       ...Object.entries(accents).map(([key, value]) => [`accents.${key}`, value] as const),
       ...Object.entries(status).map(([key, value]) => [`status.${key}`, value] as const),
     ];
@@ -213,14 +224,23 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
       }
     }
 
-    for (const surface of primarySurfaces) {
+    const microSurfaces: ReadonlyArray<readonly [string, HexColor]> = [
+      ['neutrals.inputSurface', neutrals.inputSurface],
+      ['neutrals.inactiveFrameSurface', neutrals.inactiveFrameSurface],
+    ];
+    for (const [surfaceName, surface] of microSurfaces) {
       const commentReport = evaluateContrast(
         neutrals.commentForeground,
         surface,
         WCAG_AA_NORMAL_CONTRAST,
       );
-      expect(commentReport.isAccessible).toBe(true);
+      expect(
+        commentReport.isAccessible,
+        `commentForeground sobre ${surfaceName} obtuvo ${commentReport.ratio.toFixed(2)}:1`,
+      ).toBe(true);
+    }
 
+    for (const surface of primarySurfaces) {
       const subtleReport = evaluateContrast(
         neutrals.subtleForeground,
         surface,
@@ -267,7 +287,7 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
 
     const invalidAccentsPalette: SemanticPalette = {
       ...BASE_SEMANTIC_PALETTE,
-      accents: { ...BASE_SEMANTIC_PALETTE.accents, amberGold: invalidHex },
+      accents: { ...BASE_SEMANTIC_PALETTE.accents, vividYellow: invalidHex },
     };
     const invalidStatusPalette: SemanticPalette = {
       ...BASE_SEMANTIC_PALETTE,
@@ -278,7 +298,7 @@ describe('Paleta semantica carbon neutro y verificador WCAG 2.1 (ADR-002)', () =
       ansi: { ...BASE_SEMANTIC_PALETTE.ansi, magenta: invalidHex },
     };
 
-    expect(() => buildThemeDocument(invalidAccentsPalette)).toThrow(/palette\.accents\.amberGold/);
+    expect(() => buildThemeDocument(invalidAccentsPalette)).toThrow(/palette\.accents\.vividYellow/);
     expect(() => buildThemeDocument(invalidStatusPalette)).toThrow(/palette\.status\.error/);
     expect(() => buildThemeDocument(invalidAnsiPalette)).toThrow(/palette\.ansi\.magenta/);
   });

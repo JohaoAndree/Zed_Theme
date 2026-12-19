@@ -1,6 +1,6 @@
 # Checklist de Inspeccion Visual — Zed Carbon Theme
 
-Esta guia permite al Responsable validar visualmente el tema en una instancia real de VS Code antes de generar capturas finales o publicar en el Marketplace.
+Esta guia permite al Responsable validar visualmente el tema en una instancia real de VS Code antes de generar capturas finales o publicar en el Marketplace (alineada a `ADR-006`).
 
 ## 1. Como lanzar la demo
 
@@ -16,21 +16,29 @@ Esta guia permite al Responsable validar visualmente el tema en una instancia re
 
 ## 2. Puntos de verificacion visual
 
-- [ ] **Jerarquia de 3 superficies en carbon neutro:**
-  - Nivel 0 (marco): Activity Bar, Status Bar, panel lateral y Terminal integrada.
-  - Nivel 1 (foco): lienzo principal del editor y pestana activa.
-  - Nivel 2 (elevado): Command Palette (`Ctrl+Shift+P`), autocompletado (`Ctrl+Space`) y hovers.
-- [ ] **Ausencia total de morado/violeta:** revisar UI, sintaxis, badges, iconos y terminal.
+- [ ] **Jerarquia de 3 superficies en negro absoluto:**
+  - Nivel 1 (foco): lienzo principal del editor (`#000000`), gutter, minimapa y pestana activa.
+  - Nivel 0 (marco): Activity Bar, Status Bar, panel lateral y Terminal integrada (`#0a0a0a`).
+  - Nivel 2 (elevado): Command Palette (`Ctrl+Shift+P`), autocompletado (`Ctrl+Space`), menus y hovers (`#141414`).
+- [ ] **Paleta calibrada de 4 acentos + rojo/verde unificados:**
+  - Amarillo protagonista `#ffe600` (calibrado para pantallas sRGB 6500 K del Marketplace), oro calido para datos `#f2c94c`, cian estructura `#3fa9cc`, cian hielo para tipos `#56d4ff`, rojo `#ff5252` y verde `#00e676`.
+  - Archivo activo destacado en `#ffe600` tanto en pestana fusionada (`tab.activeBorderTop` / `tab.activeForeground`) como en el Explorer (`list.activeSelection*` / `list.inactiveSelection*`).
+- [ ] **Ausencia de morado en reglas del tema y llaves anidadas por defecto:**
+  - Revisar UI, sintaxis, badges, iconos y terminal: cero morado declarado en el tema; rojo reservado solo a errores, eliminaciones Git/Diff y `terminal.ansiRed`/`ansiBrightRed`.
+  - Llaves anidadas (`editorBracketHighlight.*`) quedan delegadas a los valores por defecto de VS Code.
 - [ ] **Separacion por temperatura en el editor (`demo/python-sample.py`, `demo/typescript-sample.ts`):**
-  - Seleccionar `target_metric` o `selectedEntry`: la seleccion activa es azul cielo frio; las demas ocurrencias (`selectionHighlight`) muestran fondo sutil con **borde nitido**.
-  - Abrir busqueda (`Ctrl+F`) sobre el mismo identificador: las coincidencias usan **ambar/naranja calido**, claramente diferenciables de la seleccion fria.
-- [ ] **Diffs en doble intensidad (`demo/diff-sample.diff` y vista Git Diff):**
-  - Lineas insertadas/eliminadas con fondo suave y caracteres modificados con mayor intensidad.
-  - Rojo reservado solo para eliminaciones y errores.
+  - Seleccionar `target_metric` o `selectedEntry`: la seleccion activa es cian hielo frio (`#56d4ff`); las demas ocurrencias (`selectionHighlight`) muestran fondo sutil con **borde nitido al 50%**.
+  - Abrir busqueda (`Ctrl+F`) sobre el mismo identificador: las coincidencias usan **amarillo/oro calido** (`#ffe600` / `#f2c94c`), claramente diferenciables de la seleccion fria.
 - [ ] **Tipografia e italicas:**
-  - Comentarios, keywords (`def`, `class`, `async`, `return`, `export`, `const`) y parametros en `italic`.
-  - Operadores simbolicos (`=`, `<=`, `+`, `*`) sin italicas.
+  - Italica reservada exclusivamente a **comentarios** y `*enfasis*` en Markdown.
+  - Sin `fontStyle` en keywords, parametros, operadores, `this`/`self` ni el resto del codigo.
   - Simbolo `@deprecated` (`legacyFormatEntry` en `demo/typescript-sample.ts`) con tachado (`strikethrough`).
-- [ ] **Cobertura de los 7 lenguajes prioritarios:** abrir y revisar `python-sample.py`, `markdown-sample.md`, `powershell-sample.ps1`, `json-sample.json`, `yaml-sample.yaml`, `typescript-sample.ts` y `diff-sample.diff`.
+- [ ] **Cobertura de los 7 lenguajes prioritarios:**
+  - **TypeScript (`demo/typescript-sample.ts`):** `const` y `readonly` (`variable.readonly`, `property.readonly`) en blanco neutro `#e6e6e6`; constantes de libreria por defecto en `#f2c94c`.
+  - **Python (`demo/python-sample.py`):** decoradores y funciones en `#ffe600`, `self` (`selfParameter`) en `#3fa9cc`.
+  - **PowerShell (`demo/powershell-sample.ps1`):** `$variable` y su sigilo unificados en blanco neutro `#e6e6e6`.
+  - **JSON y YAML (`demo/json-sample.json`, `demo/yaml-sample.yaml`):** 3 roles cromaticos (claves `#56d4ff`, strings y numeros `#f2c94c`, booleanos/`null` y puntuacion estructural `#3fa9cc`).
+  - **Markdown (`demo/markdown-sample.md`):** encabezados y URLs en `#ffe600`, `*enfasis*` en italica, codigo en `#f2c94c`, citas en `#b5b5b5`.
+  - **Diff (`demo/diff-sample.diff` y vista Git Diff):** 3 roles (`#00e676` inserciones, `#ff5252` eliminaciones, `#b5b5b5` cambios/cabeceras/rangos) y doble intensidad en inserciones/eliminaciones.
 - [ ] **Terminal integrada (Nivel 0) + Oh My Posh:**
-  - Abrir la terminal (`` Ctrl+` ``) y comprobar que el fondo coincide con Nivel 0 y que los 16 colores ANSI conviven con el prompt TrueColor sin perdida de legibilidad.
+  - Abrir la terminal (`` Ctrl+` ``) y comprobar que el fondo coincide con Nivel 0 (`#0a0a0a`) y que los 16 colores ANSI conviven con el prompt TrueColor sin perdida de legibilidad.

@@ -1,5 +1,5 @@
 /**
- * Contratos base y paleta semantica inicial en carbon neutro.
+ * Contratos base y paleta semantica en negro absoluto y 4 acentos calibrados.
  * Fuente unica de verdad cromatica del tema.
  */
 
@@ -14,30 +14,35 @@ export const OPAQUE_HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/;
 
 const MAX_ALPHA_BYTE = 255;
 
-/** Jerarquia de tres niveles de superficie en carbon neutro. */
+/** Jerarquia de tres superficies por rol espacial: 0=marco, 1=foco, 2=elevado (no orden de luminancia). */
 export interface SurfaceHierarchy {
   readonly level0Frame: HexColor;
   readonly level1Focus: HexColor;
   readonly level2Elevated: HexColor;
 }
 
-/** Colores neutros para texto, comentarios y bordes en carbon neutro. */
+/** Colores neutros acromaticos para texto, micro-superficies y bordes. */
 export interface NeutralPalette {
   readonly foreground: HexColor;
   readonly secondaryForeground: HexColor;
+  readonly silverForeground: HexColor;
   readonly mutedForeground: HexColor;
+  readonly inactiveForeground: HexColor;
   readonly commentForeground: HexColor;
   readonly subtleForeground: HexColor;
+  readonly inactiveFrameSurface: HexColor;
+  readonly inputSurface: HexColor;
+  readonly lineHighlightSurface: HexColor;
+  readonly borderSubtle: HexColor;
   readonly border: HexColor;
   readonly borderStrong: HexColor;
 }
 
-/** Colores de acento de la tetrada base mas cian hielo para tipos y clases. */
+/** Paleta de 4 acentos en dos temperaturas calibrada para sRGB 6500 K. */
 export interface AccentPalette {
-  readonly amberGold: HexColor;
-  readonly terracottaOrange: HexColor;
-  readonly mintTurquoise: HexColor;
-  readonly skyBlue: HexColor;
+  readonly vividYellow: HexColor;
+  readonly warmGold: HexColor;
+  readonly structureCyan: HexColor;
   readonly iceCyan: HexColor;
 }
 
@@ -107,53 +112,58 @@ export function applyOpacity(color: HexColor, opacity: number): HexColor {
   return `${color}${alphaHex}`;
 }
 
-/** Paleta semantica base inmutable en carbon neutro puro. */
+/** Paleta semantica base inmutable en negro absoluto y 4 acentos calibrados. */
 export const BASE_SEMANTIC_PALETTE: SemanticPalette = Object.freeze({
   surfaces: Object.freeze({
-    level0Frame: '#161616',
-    level1Focus: '#1e1e1e',
-    level2Elevated: '#262626',
+    level0Frame: '#0a0a0a',
+    level1Focus: '#000000',
+    level2Elevated: '#141414',
   }),
   neutrals: Object.freeze({
-    foreground: '#e0e0e0',
-    secondaryForeground: '#bdbdbd',
+    foreground: '#e6e6e6',
+    secondaryForeground: '#d4d4d4',
+    silverForeground: '#b5b5b5',
     mutedForeground: '#9a9a9a',
-    commentForeground: '#878787',
-    subtleForeground: '#6b6b6b',
-    border: '#323232',
-    borderStrong: '#484848',
+    inactiveForeground: '#8a8a8a',
+    commentForeground: '#808080',
+    subtleForeground: '#6e6e6e',
+    inactiveFrameSurface: '#060606',
+    inputSurface: '#0f0f0f',
+    lineHighlightSurface: '#121212',
+    borderSubtle: '#1a1a1a',
+    border: '#1f1f1f',
+    borderStrong: '#2e2e2e',
   }),
   accents: Object.freeze({
-    amberGold: '#e5b567',
-    terracottaOrange: '#e08a5b',
-    mintTurquoise: '#6bc5a8',
-    skyBlue: '#76b4e8',
-    iceCyan: '#88d4e6',
+    vividYellow: '#ffe600',
+    warmGold: '#f2c94c',
+    structureCyan: '#3fa9cc',
+    iceCyan: '#56d4ff',
   }),
   status: Object.freeze({
-    error: '#e57373',
-    warning: '#e5b567',
-    info: '#76b4e8',
-    success: '#6bc5a8',
-    modified: '#76b4e8',
-    deleted: '#e57373',
+    error: '#ff5252',
+    warning: '#f2c94c',
+    info: '#56d4ff',
+    success: '#00e676',
+    modified: '#3fa9cc',
+    deleted: '#ff5252',
   }),
   ansi: Object.freeze({
-    black: '#1e1e1e',
-    red: '#e57373',
-    green: '#6bc5a8',
-    yellow: '#e5b567',
-    blue: '#76b4e8',
-    magenta: '#c9a07a',
-    cyan: '#88d4e6',
+    black: '#141414',
+    red: '#ff5252',
+    green: '#00e676',
+    yellow: '#ffe600',
+    blue: '#3fa9cc',
+    magenta: '#ff9632',
+    cyan: '#3fe0ff',
     white: '#d4d4d4',
     brightBlack: '#767676',
-    brightRed: '#f08c8c',
-    brightGreen: '#86d6bc',
-    brightYellow: '#f0c980',
-    brightBlue: '#93c6f0',
-    brightMagenta: '#dbb896',
-    brightCyan: '#a3e1ef',
-    brightWhite: '#f0f0f0',
+    brightRed: '#ff7a7a',
+    brightGreen: '#24ff6b',
+    brightYellow: '#ffe600',
+    brightBlue: '#56d4ff',
+    brightMagenta: '#ffb347',
+    brightCyan: '#4ae8ff',
+    brightWhite: '#ffffff',
   }),
 });
