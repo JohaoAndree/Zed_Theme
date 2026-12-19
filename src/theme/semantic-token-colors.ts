@@ -13,11 +13,12 @@ export function buildSemanticTokenColors(palette: SemanticPalette): SemanticToke
   const { accents, neutrals } = palette;
 
   return Object.freeze({
-    function: accents.amberGold,
-    'function.defaultLibrary': accents.amberGold,
-    method: accents.amberGold,
-    'method.defaultLibrary': accents.amberGold,
-    macro: accents.amberGold,
+    function: accents.vividYellow,
+    'function.defaultLibrary': accents.vividYellow,
+    method: accents.vividYellow,
+    'method.defaultLibrary': accents.vividYellow,
+    macro: accents.vividYellow,
+    decorator: accents.vividYellow,
 
     type: accents.iceCyan,
     'type.defaultLibrary': accents.iceCyan,
@@ -29,23 +30,27 @@ export function buildSemanticTokenColors(palette: SemanticPalette): SemanticToke
     typeParameter: accents.iceCyan,
     namespace: accents.iceCyan,
 
-    number: accents.terracottaOrange,
-    enumMember: accents.terracottaOrange,
-    'variable.readonly': accents.terracottaOrange,
-    'variable.defaultLibrary': accents.terracottaOrange,
-    'property.readonly': accents.terracottaOrange,
-    regexp: accents.terracottaOrange,
+    string: accents.warmGold,
+    number: accents.warmGold,
+    enumMember: accents.warmGold,
+    regexp: accents.warmGold,
+    'variable.readonly.defaultLibrary': accents.warmGold,
 
-    string: accents.mintTurquoise,
+    keyword: accents.structureCyan,
+    // selfParameter respaldado por Microsoft Pylance Semantic Highlighting.
+    selfParameter: accents.structureCyan,
 
-    keyword: Object.freeze({ foreground: accents.skyBlue, italic: true }),
     comment: Object.freeze({ foreground: neutrals.commentForeground, italic: true }),
-    parameter: Object.freeze({ foreground: neutrals.foreground, italic: true }),
-    'parameter.declaration': Object.freeze({ foreground: neutrals.foreground, italic: true }),
 
     variable: neutrals.foreground,
-    property: neutrals.secondaryForeground,
-    'property.declaration': neutrals.secondaryForeground,
+    'variable.readonly': neutrals.foreground,
+    'variable.defaultLibrary': neutrals.foreground,
+    parameter: neutrals.foreground,
+    'parameter.declaration': neutrals.foreground,
+    property: neutrals.foreground,
+    'property.declaration': neutrals.foreground,
+    'property.readonly': neutrals.foreground,
+
     operator: neutrals.secondaryForeground,
 
     '*.deprecated': Object.freeze({ strikethrough: true }),
