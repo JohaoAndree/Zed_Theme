@@ -9,7 +9,6 @@ const FONT_STYLE_ITALIC = 'italic';
 const FONT_STYLE_BOLD = 'bold';
 const FONT_STYLE_UNDERLINE = 'underline';
 const FONT_STYLE_STRIKETHROUGH = 'strikethrough';
-const FONT_STYLE_NONE = '';
 
 function createTokenRule(
   name: string,
@@ -32,58 +31,148 @@ function createTokenRule(
 function buildCoreSyntaxRules(palette: SemanticPalette): readonly TokenColorRule[] {
   const { accents, neutrals, status } = palette;
   return [
-    createTokenRule('Comments', ['comment', 'punctuation.definition.comment'], neutrals.commentForeground, FONT_STYLE_ITALIC),
+    createTokenRule(
+      'Comments',
+      ['comment', 'punctuation.definition.comment'],
+      neutrals.commentForeground,
+      FONT_STYLE_ITALIC,
+    ),
     createTokenRule(
       'Keywords and Storage',
       ['keyword', 'keyword.control', 'storage', 'storage.type', 'storage.modifier'],
-      accents.skyBlue,
-      FONT_STYLE_ITALIC,
+      accents.structureCyan,
     ),
     createTokenRule(
       'Symbolic Operators',
-      ['keyword.operator', 'keyword.operator.assignment', 'keyword.operator.arithmetic', 'keyword.operator.comparison', 'keyword.operator.logical'],
+      [
+        'keyword.operator',
+        'keyword.operator.assignment',
+        'keyword.operator.arithmetic',
+        'keyword.operator.comparison',
+        'keyword.operator.logical',
+      ],
       neutrals.secondaryForeground,
-      FONT_STYLE_NONE,
     ),
     createTokenRule(
-      'Word Operators',
-      ['keyword.operator.expression', 'keyword.operator.new', 'keyword.operator.wordlike', 'keyword.operator.logical.python'],
-      accents.skyBlue,
-      FONT_STYLE_ITALIC,
+      'Word and Logical Operators',
+      [
+        'keyword.operator.expression',
+        'keyword.operator.new',
+        'keyword.operator.wordlike',
+        'keyword.operator.logical.python',
+      ],
+      accents.structureCyan,
     ),
     createTokenRule(
       'Functions and Methods',
-      ['entity.name.function', 'meta.function-call entity.name.function', 'support.function'],
-      accents.amberGold,
+      [
+        'entity.name.function',
+        'meta.function-call entity.name.function',
+        'meta.function-call.generic',
+        'support.function',
+        'entity.name.function.decorator',
+      ],
+      accents.vividYellow,
     ),
     createTokenRule(
       'Types, Classes and Namespaces',
-      ['entity.name.type', 'entity.name.class', 'entity.name.namespace', 'entity.other.inherited-class', 'support.type', 'support.class'],
+      [
+        'entity.name.type',
+        'entity.name.class',
+        'entity.name.namespace',
+        'entity.other.inherited-class',
+        'support.type',
+        'support.class',
+      ],
       accents.iceCyan,
     ),
-    createTokenRule('Strings', ['string', 'string.quoted', 'string.template'], accents.mintTurquoise),
-    createTokenRule('String Escapes and Regular Expressions', ['constant.character.escape', 'string.regexp'], accents.terracottaOrange),
+    createTokenRule('Strings', ['string', 'string.quoted', 'string.template'], accents.warmGold),
+    createTokenRule(
+      'Documentation Strings',
+      [
+        'string.docstring',
+        'string.quoted.docstring.single.python',
+        'string.quoted.docstring.multi.python',
+        'string.quoted.docstring.raw.single.python',
+        'string.quoted.docstring.raw.multi.python',
+        'comment.block.documentation',
+      ],
+      neutrals.mutedForeground,
+    ),
+    createTokenRule(
+      'String Escapes and Regular Expressions',
+      ['constant.character.escape', 'string.regexp'],
+      accents.warmGold,
+    ),
+    createTokenRule('Language Constants', ['constant.language'], accents.structureCyan),
     createTokenRule(
       'Numbers and Constants',
-      ['constant.numeric', 'constant.language', 'constant.other.enum', 'variable.other.constant'],
-      accents.terracottaOrange,
+      ['constant.numeric', 'constant.other', 'constant.other.enum', 'variable.other.constant'],
+      accents.warmGold,
     ),
-    createTokenRule('Parameters', 'variable.parameter', neutrals.foreground, FONT_STYLE_ITALIC),
-    createTokenRule('Variables', ['variable', 'variable.other.readwrite', 'variable.other.local'], neutrals.foreground),
-    createTokenRule('Language Variables', ['variable.language', 'variable.language.this', 'variable.language.self'], accents.skyBlue, FONT_STYLE_ITALIC),
+    createTokenRule('Parameters', 'variable.parameter', neutrals.foreground),
+    createTokenRule(
+      'Variables',
+      [
+        'variable',
+        'variable.other.readwrite',
+        'variable.other.readwrite.alias',
+        'variable.other.local',
+        'punctuation.definition.variable',
+      ],
+      neutrals.foreground,
+    ),
+    createTokenRule(
+      'Language Variables',
+      [
+        'variable.language',
+        'variable.language.this',
+        'variable.language.self',
+        'variable.language.special.self.python',
+      ],
+      accents.structureCyan,
+    ),
     createTokenRule(
       'Properties and Attributes',
-      ['variable.other.property', 'variable.other.object.property', 'entity.other.attribute-name', 'meta.object-literal.key'],
-      neutrals.secondaryForeground,
+      [
+        'variable.other.property',
+        'variable.object.property',
+        'variable.other.object.property',
+        'entity.other.attribute-name',
+        'meta.object-literal.key',
+      ],
+      neutrals.foreground,
     ),
-    createTokenRule('Punctuation and Braces', ['punctuation', 'punctuation.separator', 'punctuation.terminator', 'punctuation.accessor', 'meta.brace'], neutrals.mutedForeground),
+    createTokenRule(
+      'Punctuation and Braces',
+      [
+        'punctuation',
+        'punctuation.separator',
+        'punctuation.terminator',
+        'punctuation.accessor',
+        'meta.brace',
+      ],
+      neutrals.mutedForeground,
+    ),
     createTokenRule(
       'Template Interpolation Delimiters',
-      ['punctuation.definition.template-expression.begin', 'punctuation.definition.template-expression.end', 'punctuation.section.embedded'],
-      accents.skyBlue,
+      [
+        'punctuation.definition.template-expression.begin',
+        'punctuation.definition.template-expression.end',
+        'punctuation.definition.string.template.begin',
+        'punctuation.definition.string.template.end',
+        'punctuation.section.embedded',
+        'punctuation.definition.decorator',
+      ],
+      accents.structureCyan,
     ),
     createTokenRule('Invalid Syntax', ['invalid', 'invalid.illegal'], status.error, FONT_STYLE_UNDERLINE),
-    createTokenRule('Deprecated Syntax', 'invalid.deprecated', neutrals.mutedForeground, FONT_STYLE_STRIKETHROUGH),
+    createTokenRule(
+      'Deprecated Syntax',
+      'invalid.deprecated',
+      neutrals.mutedForeground,
+      FONT_STYLE_STRIKETHROUGH,
+    ),
   ];
 }
 
@@ -92,34 +181,51 @@ function buildScriptingAndTypedLanguageRules(palette: SemanticPalette): readonly
   return [
     createTokenRule(
       'Python Decorators',
-      ['entity.name.function.decorator.python', 'punctuation.definition.decorator.python', 'meta.function.decorator.python support.type.python'],
-      accents.amberGold,
+      [
+        'entity.name.function.decorator.python',
+        'meta.function.decorator.python',
+        'meta.function.decorator.python support.type.python',
+      ],
+      accents.vividYellow,
     ),
-    createTokenRule('Python Magic Symbols', ['support.function.magic.python', 'support.variable.magic.python'], accents.amberGold),
+    createTokenRule(
+      'Python Magic Symbols',
+      ['support.function.magic.python', 'support.variable.magic.python'],
+      accents.vividYellow,
+    ),
     createTokenRule(
       'Python Parameters',
       ['variable.parameter.function.language.python', 'variable.parameter.function-call.python'],
       neutrals.foreground,
-      FONT_STYLE_ITALIC,
     ),
-    createTokenRule('PowerShell Cmdlets and Functions', ['support.function.powershell', 'entity.name.function.powershell'], accents.amberGold),
+    createTokenRule(
+      'PowerShell Cmdlets and Functions',
+      ['support.function.powershell', 'entity.name.function.powershell'],
+      accents.vividYellow,
+    ),
     createTokenRule(
       'PowerShell Flags and Options',
       ['variable.parameter.option.powershell', 'constant.other.option.powershell'],
-      accents.terracottaOrange,
-      FONT_STYLE_ITALIC,
+      neutrals.foreground,
     ),
-    createTokenRule('PowerShell Variables', 'variable.other.readwrite.powershell', neutrals.foreground),
-    createTokenRule('PowerShell Variable Sigils', 'punctuation.definition.variable.powershell', neutrals.mutedForeground),
-    createTokenRule('PowerShell Constants', 'variable.other.constant.powershell', accents.terracottaOrange),
     createTokenRule(
-      'TypeScript Decorators',
-      ['meta.decorator.ts entity.name.function.ts', 'meta.decorator.tsx entity.name.function.tsx'],
-      accents.amberGold,
+      'PowerShell Variables and Sigils',
+      ['variable.other.readwrite.powershell', 'punctuation.definition.variable.powershell'],
+      neutrals.foreground,
+    ),
+    createTokenRule('PowerShell Constants', 'variable.other.constant.powershell', accents.warmGold),
+    createTokenRule(
+      'TypeScript and JavaScript Decorators',
+      [
+        'meta.decorator.ts entity.name.function.ts',
+        'meta.decorator.tsx entity.name.function.tsx',
+      ],
+      accents.vividYellow,
     ),
     createTokenRule(
       'TypeScript Primitives and Builtin Types',
       [
+        'support.type.python',
         'support.type.primitive.ts',
         'support.type.primitive.tsx',
         'support.type.builtin.ts',
@@ -130,7 +236,16 @@ function buildScriptingAndTypedLanguageRules(palette: SemanticPalette): readonly
       ],
       accents.iceCyan,
     ),
-    createTokenRule('TSX Tags and Components', ['entity.name.tag.tsx', 'support.class.component.tsx'], accents.iceCyan),
+    createTokenRule(
+      'TSX and JSX Tags and Components',
+      [
+        'entity.name.tag.tsx',
+        'support.class.component.tsx',
+        'entity.name.tag.jsx',
+        'support.class.component.jsx',
+      ],
+      accents.iceCyan,
+    ),
   ];
 }
 
@@ -140,19 +255,50 @@ function buildStructuredDataRules(palette: SemanticPalette): readonly TokenColor
     createTokenRule(
       'JSON and YAML Keys',
       ['support.type.property-name.json', 'support.type.property-name.yaml', 'entity.name.tag.yaml'],
-      accents.skyBlue,
+      accents.iceCyan,
+    ),
+    createTokenRule(
+      'JSON and YAML Structural Punctuation',
+      [
+        'punctuation.separator.key-value.yaml',
+        'punctuation.separator.dictionary.key-value.json',
+        'punctuation.definition.block.sequence.item.yaml',
+        'punctuation.support.type.property-name.begin.json',
+        'punctuation.support.type.property-name.end.json',
+        'punctuation.separator.dictionary.pair.json',
+        'punctuation.separator.array.json',
+      ],
+      accents.structureCyan,
     ),
     createTokenRule(
       'JSON and YAML Strings',
-      ['string.quoted.double.json', 'string.quoted.single.yaml', 'string.quoted.double.yaml', 'string.unquoted.plain.out.yaml'],
-      accents.mintTurquoise,
+      [
+        'string.quoted.double.json',
+        'string.quoted.single.yaml',
+        'string.quoted.double.yaml',
+        'string.unquoted.plain.out.yaml',
+        'string.unquoted.plain.in.yaml',
+        'string.unquoted.block.yaml',
+        'punctuation.definition.string.begin.json',
+        'punctuation.definition.string.end.json',
+      ],
+      accents.warmGold,
     ),
     createTokenRule(
-      'JSON and YAML Constants and Numbers',
-      ['constant.language.json', 'constant.numeric.json', 'constant.language.boolean.yaml', 'constant.language.null.yaml', 'constant.numeric.yaml'],
-      accents.terracottaOrange,
+      'JSON and YAML Language Literals',
+      ['constant.language.json', 'constant.language.boolean.yaml', 'constant.language.null.yaml'],
+      accents.structureCyan,
     ),
-    createTokenRule('YAML Anchors and Aliases', ['entity.name.type.anchor.yaml', 'variable.other.alias.yaml'], accents.amberGold),
+    createTokenRule(
+      'JSON and YAML Numbers',
+      ['constant.numeric.json', 'constant.numeric.yaml'],
+      accents.warmGold,
+    ),
+    createTokenRule(
+      'YAML Anchors and Aliases',
+      ['entity.name.type.anchor.yaml', 'variable.other.alias.yaml'],
+      accents.vividYellow,
+    ),
   ];
 }
 
@@ -161,46 +307,92 @@ function buildMarkdownRules(palette: SemanticPalette): readonly TokenColorRule[]
   return [
     createTokenRule(
       'Markdown Headings',
-      ['markup.heading.markdown', 'entity.name.section.markdown', 'punctuation.definition.heading.markdown'],
-      accents.skyBlue,
+      ['markup.heading', 'markup.heading.markdown', 'entity.name.section.markdown'],
+      accents.vividYellow,
       FONT_STYLE_BOLD,
     ),
+    createTokenRule(
+      'Markdown Structural Punctuation',
+      [
+        'punctuation.definition.heading.markdown',
+        'punctuation.definition.list.begin.markdown',
+        'punctuation.definition.bold.markdown',
+        'punctuation.definition.italic.markdown',
+        'punctuation.definition.strikethrough.markdown',
+        'punctuation.definition.raw.markdown',
+        'punctuation.definition.markdown',
+        'punctuation.definition.quote.begin.markdown',
+        'punctuation.definition.link.title.begin.markdown',
+        'punctuation.definition.link.title.end.markdown',
+        'punctuation.definition.metadata.markdown',
+        'punctuation.definition.string.begin.markdown',
+        'punctuation.definition.string.end.markdown',
+      ],
+      accents.structureCyan,
+    ),
     createTokenRule('Markdown Bold', 'markup.bold.markdown', neutrals.foreground, FONT_STYLE_BOLD),
-    createTokenRule('Markdown Italic', 'markup.italic.markdown', neutrals.foreground, FONT_STYLE_ITALIC),
+    createTokenRule(
+      'Markdown Italic',
+      'markup.italic.markdown',
+      neutrals.foreground,
+      FONT_STYLE_ITALIC,
+    ),
     createTokenRule(
       'Markdown Code',
-      ['markup.inline.raw.string.markdown', 'markup.fenced_code.block.markdown', 'fenced_code.block.language.markdown'],
-      accents.mintTurquoise,
+      [
+        'markup.inline.raw',
+        'markup.inline.raw.string',
+        'markup.inline.raw.string.markdown',
+        'markup.fenced_code.block.markdown',
+        'fenced_code.block.language',
+        'fenced_code.block.language.markdown',
+      ],
+      accents.warmGold,
     ),
     createTokenRule(
       'Markdown Link Titles',
       ['string.other.link.title.markdown', 'string.other.link.description.markdown'],
-      accents.amberGold,
+      accents.warmGold,
     ),
     createTokenRule(
       'Markdown Link URLs',
       ['markup.underline.link.markdown', 'markup.underline.link.image.markdown'],
-      accents.iceCyan,
+      accents.vividYellow,
       FONT_STYLE_UNDERLINE,
     ),
-    createTokenRule('Markdown Quotes', 'markup.quote.markdown', neutrals.commentForeground, FONT_STYLE_ITALIC),
-    createTokenRule('Markdown List Bullets', 'punctuation.definition.list.begin.markdown', accents.terracottaOrange),
+    createTokenRule('Markdown Quotes', 'markup.quote.markdown', neutrals.silverForeground),
   ];
 }
 
 function buildDiffAndGitRules(palette: SemanticPalette): readonly TokenColorRule[] {
-  const { accents, status } = palette;
+  const { neutrals, status } = palette;
   return [
-    createTokenRule('Diff Inserted', ['markup.inserted', 'markup.inserted.diff', 'punctuation.definition.inserted.diff'], status.success),
-    createTokenRule('Diff Deleted', ['markup.deleted', 'markup.deleted.diff', 'punctuation.definition.deleted.diff'], status.deleted),
-    createTokenRule('Diff Changed', ['markup.changed', 'markup.changed.diff', 'punctuation.definition.changed.diff'], status.modified),
+    createTokenRule(
+      'Diff Inserted',
+      ['markup.inserted', 'markup.inserted.diff', 'punctuation.definition.inserted.diff'],
+      status.success,
+    ),
+    createTokenRule(
+      'Diff Deleted',
+      ['markup.deleted', 'markup.deleted.diff', 'punctuation.definition.deleted.diff'],
+      status.deleted,
+    ),
+    createTokenRule(
+      'Diff Changed',
+      ['markup.changed', 'markup.changed.diff', 'punctuation.definition.changed.diff'],
+      neutrals.silverForeground,
+    ),
     createTokenRule(
       'Diff Headers',
       ['meta.diff.header', 'meta.diff.header.from-file', 'meta.diff.header.to-file'],
-      accents.skyBlue,
+      neutrals.silverForeground,
       FONT_STYLE_BOLD,
     ),
-    createTokenRule('Diff Ranges', ['meta.diff.range', 'punctuation.definition.range.diff'], accents.amberGold),
+    createTokenRule(
+      'Diff Ranges',
+      ['meta.diff.range', 'punctuation.definition.range.diff'],
+      neutrals.silverForeground,
+    ),
   ];
 }
 
