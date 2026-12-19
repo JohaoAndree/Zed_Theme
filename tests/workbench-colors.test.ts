@@ -84,11 +84,11 @@ function assertAccessibleContrast(
   ).toBe(true);
 }
 
-describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
+describe('Mapeo de Workbench, interaccion y terminal (ADR-006)', () => {
   const colors = buildWorkbenchColors(BASE_SEMANTIC_PALETTE);
   const { surfaces, neutrals, accents, status, ansi } = BASE_SEMANTIC_PALETTE;
 
-  it('CA-1: asigna estrictamente los 3 niveles de superficie a marco, foco y capas elevadas', () => {
+  it('CA-1: asigna estrictamente los 3 niveles de superficie y micro-superficies neutras', () => {
     const level0Keys = [
       'activityBar.background',
       'sideBar.background',
@@ -99,14 +99,20 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
       'tab.inactiveBackground',
       'terminal.background',
     ];
-    const level1Keys = ['editor.background', 'tab.activeBackground', 'breadcrumb.background'];
+    const level1Keys = [
+      'editor.background',
+      'editorGutter.background',
+      'minimap.background',
+      'editorStickyScroll.background',
+      'tab.activeBackground',
+      'breadcrumb.background',
+    ];
     const level2Keys = [
       'editorWidget.background',
       'editorHoverWidget.background',
       'editorSuggestWidget.background',
       'menu.background',
       'dropdown.background',
-      'input.background',
       'quickInput.background',
       'notifications.background',
     ];
@@ -120,6 +126,10 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
     for (const key of level2Keys) {
       expect(colors[key], key).toBe(surfaces.level2Elevated);
     }
+
+    expect(colors['input.background']).toBe(neutrals.inputSurface);
+    expect(colors['titleBar.inactiveBackground']).toBe(neutrals.inactiveFrameSurface);
+    expect(colors['notificationCenterHeader.background']).toBe(neutrals.borderSubtle);
   });
 
   it('CA-2: separa seleccion fria, selectionHighlight con borde nitido y busqueda calida con contraste WCAG AA', () => {
@@ -130,8 +140,8 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
     const findMatchHighlightBg = requireColor(colors, 'editor.findMatchHighlightBackground');
 
     expect(selectionBg.length).toBe(FULL_HEX_WITH_ALPHA_LENGTH);
-    expect(extractRgbBase(selectionBg)).toBe(accents.skyBlue);
-    expect(extractRgbBase(selectionHighlightBg)).toBe(accents.skyBlue);
+    expect(extractRgbBase(selectionBg)).toBe(accents.iceCyan);
+    expect(extractRgbBase(selectionHighlightBg)).toBe(accents.iceCyan);
     expect(extractAlphaByte(selectionHighlightBg)).toBeLessThan(extractAlphaByte(selectionBg));
     expect(selectionHighlightBorder).toBeDefined();
     assertAccessibleContrast(
@@ -141,10 +151,11 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
       'editor.selectionHighlightBorder',
     );
 
-    expect(extractRgbBase(findMatchBg)).toBe(accents.terracottaOrange);
-    expect(extractRgbBase(findMatchHighlightBg)).toBe(accents.amberGold);
-    expect(colors['editor.findMatchBorder']).toBe(accents.amberGold);
+    expect(extractRgbBase(findMatchBg)).toBe(accents.vividYellow);
+    expect(extractRgbBase(findMatchHighlightBg)).toBe(accents.warmGold);
+    expect(colors['editor.findMatchBorder']).toBe(accents.vividYellow);
 
+    // Excepcion transitoria documentada en ADR-006: commentForeground sobre selectionBackground da 3.79:1.
     const interactiveBackgrounds: readonly [string, HexColor][] = [
       ['editor.selectionBackground', selectionBg],
       ['editor.selectionHighlightBackground', selectionHighlightBg],
@@ -157,7 +168,13 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
         neutrals.foreground,
         compositedBg,
         WCAG_AA_NORMAL_CONTRAST,
-        `${key} compuesto`,
+        `${key} compuesto (foreground)`,
+      );
+      assertAccessibleContrast(
+        accents.structureCyan,
+        compositedBg,
+        WCAG_AA_NORMAL_CONTRAST,
+        `${key} compuesto (keyword)`,
       );
     }
   });
@@ -297,6 +314,7 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
       ['problemsErrorIcon.foreground', 'problemsErrorIcon.foreground', 'panel.background'],
       ['problemsWarningIcon.foreground', 'problemsWarningIcon.foreground', 'panel.background'],
       ['problemsInfoIcon.foreground', 'problemsInfoIcon.foreground', 'panel.background'],
+      ['pickerGroup.foreground', 'pickerGroup.foreground', 'quickInput.background'],
     ];
 
     for (const [label, foregroundKey, backgroundKey] of contrastPairs) {
@@ -307,6 +325,56 @@ describe('Mapeo de Workbench, interaccion y terminal (ADR-003)', () => {
         label,
       );
     }
+
+    const compositedPairs: readonly [string, string, string, string][] = [
+      [
+        'list.activeSelection',
+        'list.activeSelectionForeground',
+        'list.activeSelectionBackground',
+        'sideBar.background',
+      ],
+      [
+        'list.inactiveSelection',
+        'list.inactiveSelectionForeground',
+        'list.inactiveSelectionBackground',
+        'sideBar.background',
+      ],
+      [
+        'editorSuggestWidget.selected',
+        'editorSuggestWidget.selectedForeground',
+        'editorSuggestWidget.selectedBackground',
+        'editorSuggestWidget.background',
+      ],
+      [
+        'quickInputList.focus',
+        'quickInputList.focusForeground',
+        'quickInputList.focusBackground',
+        'quickInput.background',
+      ],
+      [
+        'menu.selection',
+        'menu.selectionForeground',
+        'menu.selectionBackground',
+        'menu.background',
+      ],
+    ];
+    for (const [label, foregroundKey, overlayKey, baseBgKey] of compositedPairs) {
+      const compositedBg = compositeAlphaOverOpaque(
+        requireColor(colors, overlayKey),
+        requireColor(colors, baseBgKey),
+      );
+      assertAccessibleContrast(
+        requireColor(colors, foregroundKey),
+        compositedBg,
+        WCAG_AA_NORMAL_CONTRAST,
+        `${label} compuesto`,
+      );
+    }
+
+    const bracketHighlightKeys = Object.keys(colors).filter((key) =>
+      key.startsWith('editorBracketHighlight.'),
+    );
+    expect(bracketHighlightKeys).toEqual([]);
   });
 
   it('CA-6: claves y valores cumplen esquema VS Code, cero morado y rojo/coral restringido', () => {
