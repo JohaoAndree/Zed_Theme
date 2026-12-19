@@ -21,7 +21,7 @@ Esta guia permite al Responsable validar visualmente el tema en una instancia re
   - Nivel 0 (marco): Activity Bar, Status Bar, panel lateral y Terminal integrada (`#0a0a0a`).
   - Nivel 2 (elevado): Command Palette (`Ctrl+Shift+P`), autocompletado (`Ctrl+Space`), menus y hovers (`#141414`).
 - [ ] **Paleta calibrada de 4 acentos + rojo/verde unificados:**
-  - Amarillo protagonista `#ffe600` (calibrado para pantallas sRGB 6500 K del Marketplace), oro cálido para datos `#f2c94c`, cian estructura `#3fa9cc`, cian hielo para tipos `#56d4ff`, rojo `#ff5252` y verde `#00e676`.
+  - Amarillo protagonista `#ffe600` (calibrado para pantallas sRGB 6500 K del Marketplace), oro calido para datos `#f2c94c`, cian estructura `#3fa9cc`, cian hielo para tipos `#56d4ff`, rojo `#ff5252` y verde `#00e676`.
   - Archivo activo destacado en `#ffe600` tanto en pestana fusionada (`tab.activeBorderTop` / `tab.activeForeground`) como en el Explorer (`list.activeSelection*` / `list.inactiveSelection*`).
 - [ ] **Ausencia de morado en reglas del tema y llaves anidadas por defecto:**
   - Revisar UI, sintaxis, badges, iconos y terminal: cero morado declarado en el tema; rojo reservado solo a errores, eliminaciones Git/Diff y `terminal.ansiRed`/`ansiBrightRed`.
