@@ -23,7 +23,8 @@ import { WCAG_AA_NORMAL_CONTRAST, evaluateContrast } from './wcag-contrast.js';
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(TEST_DIR, '..');
 const ALLOWED_RED_RULE_NAMES = new Set<string>(['Invalid Syntax', 'Diff Deleted']);
-const EXPECTED_SEMANTIC_KEYS_COUNT = 30;
+const EXPECTED_SEMANTIC_KEYS_COUNT = 33;
+const EXPECTED_TOKEN_RULES_COUNT = 48;
 const MAX_HUE_DEGREES = 360;
 
 function requireTokenRule(rules: readonly TokenColorRule[], ruleName: string): TokenColorRule {
@@ -64,73 +65,110 @@ function collectTestFiles(directoryPath: string): string[] {
   return files;
 }
 
-describe('Sintaxis TextMate y resaltado semantico (ADR-004)', () => {
+describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
   const tokenRules = buildTokenColors(BASE_SEMANTIC_PALETTE);
   const semanticTokens = buildSemanticTokenColors(BASE_SEMANTIC_PALETTE);
   const { surfaces, neutrals, accents, status } = BASE_SEMANTIC_PALETTE;
 
-  it('CA-1: asigna roles de tetrada, cian hielo y neutros con italic en comentarios, keywords y parametros', () => {
+  it('CA-1: asigna los 4 acentos calibrados con italic exclusivamente en Comments y Markdown Italic', () => {
+    expect(tokenRules).toHaveLength(EXPECTED_TOKEN_RULES_COUNT);
+
+    const italicRules = tokenRules
+      .filter((rule) => rule.settings.fontStyle === 'italic')
+      .map((rule) => rule.name);
+    expect(italicRules).toEqual(['Comments', 'Markdown Italic']);
+
+    const styledCodeRuleNames = new Set([
+      'Comments',
+      'Markdown Italic',
+      'Markdown Headings',
+      'Markdown Bold',
+      'Diff Headers',
+      'Invalid Syntax',
+      'Markdown Link URLs',
+      'Deprecated Syntax',
+    ]);
+    for (const rule of tokenRules) {
+      if (!styledCodeRuleNames.has(rule.name)) {
+        expect(rule.settings.fontStyle, `fontStyle inesperado en "${rule.name}"`).toBeUndefined();
+      }
+    }
+
     const commentsRule = requireTokenRule(tokenRules, 'Comments');
     expect(commentsRule.settings.foreground).toBe(neutrals.commentForeground);
     expect(commentsRule.settings.fontStyle).toBe('italic');
 
     const keywordsRule = requireTokenRule(tokenRules, 'Keywords and Storage');
-    expect(keywordsRule.settings.foreground).toBe(accents.skyBlue);
-    expect(keywordsRule.settings.fontStyle).toBe('italic');
+    expect(keywordsRule.settings.foreground).toBe(accents.structureCyan);
+    expect(keywordsRule.settings.fontStyle).toBeUndefined();
 
     const symbolicOperatorsRule = requireTokenRule(tokenRules, 'Symbolic Operators');
     expect(symbolicOperatorsRule.settings.foreground).toBe(neutrals.secondaryForeground);
-    expect(symbolicOperatorsRule.settings.fontStyle).toBe('');
+    expect(symbolicOperatorsRule.settings.fontStyle).toBeUndefined();
 
-    const wordOperatorsRule = requireTokenRule(tokenRules, 'Word Operators');
-    expect(wordOperatorsRule.settings.foreground).toBe(accents.skyBlue);
-    expect(wordOperatorsRule.settings.fontStyle).toBe('italic');
+    const wordOperatorsRule = requireTokenRule(tokenRules, 'Word and Logical Operators');
+    expect(wordOperatorsRule.settings.foreground).toBe(accents.structureCyan);
+    expect(wordOperatorsRule.settings.fontStyle).toBeUndefined();
 
     const functionsRule = requireTokenRule(tokenRules, 'Functions and Methods');
-    expect(functionsRule.settings.foreground).toBe(accents.amberGold);
+    expect(functionsRule.settings.foreground).toBe(accents.vividYellow);
 
     const typesRule = requireTokenRule(tokenRules, 'Types, Classes and Namespaces');
     expect(typesRule.settings.foreground).toBe(accents.iceCyan);
 
     const stringsRule = requireTokenRule(tokenRules, 'Strings');
-    expect(stringsRule.settings.foreground).toBe(accents.mintTurquoise);
+    expect(stringsRule.settings.foreground).toBe(accents.warmGold);
+
+    const languageConstantsRule = requireTokenRule(tokenRules, 'Language Constants');
+    expect(languageConstantsRule.settings.foreground).toBe(accents.structureCyan);
 
     const numbersRule = requireTokenRule(tokenRules, 'Numbers and Constants');
-    expect(numbersRule.settings.foreground).toBe(accents.terracottaOrange);
+    expect(numbersRule.settings.foreground).toBe(accents.warmGold);
 
     const parametersRule = requireTokenRule(tokenRules, 'Parameters');
     expect(parametersRule.settings.foreground).toBe(neutrals.foreground);
-    expect(parametersRule.settings.fontStyle).toBe('italic');
+    expect(parametersRule.settings.fontStyle).toBeUndefined();
 
     const languageVarsRule = requireTokenRule(tokenRules, 'Language Variables');
-    expect(languageVarsRule.settings.foreground).toBe(accents.skyBlue);
-    expect(languageVarsRule.settings.fontStyle).toBe('italic');
+    expect(languageVarsRule.settings.foreground).toBe(accents.structureCyan);
+    expect(languageVarsRule.settings.fontStyle).toBeUndefined();
 
     const propertiesRule = requireTokenRule(tokenRules, 'Properties and Attributes');
-    expect(propertiesRule.settings.foreground).toBe(neutrals.secondaryForeground);
+    expect(propertiesRule.settings.foreground).toBe(neutrals.foreground);
 
     const punctuationRule = requireTokenRule(tokenRules, 'Punctuation and Braces');
     expect(punctuationRule.settings.foreground).toBe(neutrals.mutedForeground);
   });
 
-  it('CA-2: cubre scopes clave de los 7 lenguajes prioritarios respetando precedencia TextMate', () => {
+  it('CA-2: cubre los 7 lenguajes prioritarios, JSON/YAML en 3 roles y excluye meta.function-call suelto', () => {
+    for (const rule of tokenRules) {
+      const scopes = Array.isArray(rule.scope) ? rule.scope : [rule.scope];
+      expect(scopes, `meta.function-call suelto en "${rule.name}"`).not.toContain(
+        'meta.function-call',
+      );
+    }
+
     const pyDecorators = requireTokenRule(tokenRules, 'Python Decorators');
     expectScopeIncludes(pyDecorators, 'entity.name.function.decorator.python');
-    expect(pyDecorators.settings.foreground).toBe(accents.amberGold);
+    expect(pyDecorators.settings.foreground).toBe(accents.vividYellow);
 
     const pyParams = requireTokenRule(tokenRules, 'Python Parameters');
     expectScopeIncludes(pyParams, 'variable.parameter.function.language.python');
     expect(pyParams.settings.foreground).toBe(neutrals.foreground);
-    expect(pyParams.settings.fontStyle).toBe('italic');
+    expect(pyParams.settings.fontStyle).toBeUndefined();
 
     const psCmdlets = requireTokenRule(tokenRules, 'PowerShell Cmdlets and Functions');
     expectScopeIncludes(psCmdlets, 'support.function.powershell');
-    expect(psCmdlets.settings.foreground).toBe(accents.amberGold);
+    expect(psCmdlets.settings.foreground).toBe(accents.vividYellow);
 
     const psFlags = requireTokenRule(tokenRules, 'PowerShell Flags and Options');
     expectScopeIncludes(psFlags, 'variable.parameter.option.powershell');
-    expect(psFlags.settings.foreground).toBe(accents.terracottaOrange);
-    expect(psFlags.settings.fontStyle).toBe('italic');
+    expect(psFlags.settings.foreground).toBe(neutrals.foreground);
+
+    const psVariables = requireTokenRule(tokenRules, 'PowerShell Variables and Sigils');
+    expectScopeIncludes(psVariables, 'variable.other.readwrite.powershell');
+    expectScopeIncludes(psVariables, 'punctuation.definition.variable.powershell');
+    expect(psVariables.settings.foreground).toBe(neutrals.foreground);
 
     const tsTypes = requireTokenRule(tokenRules, 'TypeScript Primitives and Builtin Types');
     expectScopeIncludes(tsTypes, 'support.type.primitive.ts');
@@ -140,16 +178,30 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-004)', () => {
     const jsonYamlKeys = requireTokenRule(tokenRules, 'JSON and YAML Keys');
     expectScopeIncludes(jsonYamlKeys, 'support.type.property-name.json');
     expectScopeIncludes(jsonYamlKeys, 'support.type.property-name.yaml');
-    expect(jsonYamlKeys.settings.foreground).toBe(accents.skyBlue);
+    expect(jsonYamlKeys.settings.foreground).toBe(accents.iceCyan);
+
+    const jsonYamlPunct = requireTokenRule(tokenRules, 'JSON and YAML Structural Punctuation');
+    expect(jsonYamlPunct.settings.foreground).toBe(accents.structureCyan);
+
+    const jsonYamlStrings = requireTokenRule(tokenRules, 'JSON and YAML Strings');
+    expect(jsonYamlStrings.settings.foreground).toBe(accents.warmGold);
+
+    const jsonYamlLiterals = requireTokenRule(tokenRules, 'JSON and YAML Language Literals');
+    expectScopeIncludes(jsonYamlLiterals, 'constant.language.json');
+    expect(jsonYamlLiterals.settings.foreground).toBe(accents.structureCyan);
+
+    const jsonYamlNumbers = requireTokenRule(tokenRules, 'JSON and YAML Numbers');
+    expectScopeIncludes(jsonYamlNumbers, 'constant.numeric.json');
+    expect(jsonYamlNumbers.settings.foreground).toBe(accents.warmGold);
 
     const mdHeadings = requireTokenRule(tokenRules, 'Markdown Headings');
     expectScopeIncludes(mdHeadings, 'markup.heading.markdown');
-    expect(mdHeadings.settings.foreground).toBe(accents.skyBlue);
+    expect(mdHeadings.settings.foreground).toBe(accents.vividYellow);
     expect(mdHeadings.settings.fontStyle).toBe('bold');
 
     const mdCode = requireTokenRule(tokenRules, 'Markdown Code');
     expectScopeIncludes(mdCode, 'markup.fenced_code.block.markdown');
-    expect(mdCode.settings.foreground).toBe(accents.mintTurquoise);
+    expect(mdCode.settings.foreground).toBe(accents.warmGold);
 
     const diffInserted = requireTokenRule(tokenRules, 'Diff Inserted');
     expectScopeIncludes(diffInserted, 'markup.inserted.diff');
@@ -159,22 +211,40 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-004)', () => {
     expectScopeIncludes(diffDeleted, 'markup.deleted.diff');
     expect(diffDeleted.settings.foreground).toBe(status.deleted);
 
+    const diffChanged = requireTokenRule(tokenRules, 'Diff Changed');
+    expect(diffChanged.settings.foreground).toBe(neutrals.silverForeground);
+
+    const stringsIndex = tokenRules.findIndex((rule) => rule.name === 'Strings');
+    const docStringsIndex = tokenRules.findIndex((rule) => rule.name === 'Documentation Strings');
+    expect(docStringsIndex).toBeGreaterThan(stringsIndex);
+
     const keywordsIndex = tokenRules.findIndex((rule) => rule.name === 'Keywords and Storage');
-    const symbolicOperatorsIndex = tokenRules.findIndex((rule) => rule.name === 'Symbolic Operators');
-    const wordOperatorsIndex = tokenRules.findIndex((rule) => rule.name === 'Word Operators');
+    const symbolicOperatorsIndex = tokenRules.findIndex(
+      (rule) => rule.name === 'Symbolic Operators',
+    );
+    const wordOperatorsIndex = tokenRules.findIndex(
+      (rule) => rule.name === 'Word and Logical Operators',
+    );
     expect(keywordsIndex).toBeGreaterThanOrEqual(0);
     expect(symbolicOperatorsIndex).toBeGreaterThan(keywordsIndex);
     expect(wordOperatorsIndex).toBeGreaterThan(symbolicOperatorsIndex);
   });
 
-  it('CA-3: buildSemanticTokenColors mantiene paridad cromatica y tipografica exacta con TextMate', () => {
+  it('CA-3: buildSemanticTokenColors emite 33 claves con const/readonly neutros, selfParameter y solo comment italic', () => {
     expect(Object.keys(semanticTokens)).toHaveLength(EXPECTED_SEMANTIC_KEYS_COUNT);
+    expect('builtinType' in semanticTokens).toBe(false);
 
-    expect(semanticTokens.function).toBe(accents.amberGold);
-    expect(semanticTokens['function.defaultLibrary']).toBe(accents.amberGold);
-    expect(semanticTokens.method).toBe(accents.amberGold);
-    expect(semanticTokens['method.defaultLibrary']).toBe(accents.amberGold);
-    expect(semanticTokens.macro).toBe(accents.amberGold);
+    const italicSemanticKeys = Object.entries(semanticTokens)
+      .filter(([, entry]) => typeof entry === 'object' && entry.italic === true)
+      .map(([key]) => key);
+    expect(italicSemanticKeys).toEqual(['comment']);
+
+    expect(semanticTokens.function).toBe(accents.vividYellow);
+    expect(semanticTokens['function.defaultLibrary']).toBe(accents.vividYellow);
+    expect(semanticTokens.method).toBe(accents.vividYellow);
+    expect(semanticTokens['method.defaultLibrary']).toBe(accents.vividYellow);
+    expect(semanticTokens.macro).toBe(accents.vividYellow);
+    expect(semanticTokens.decorator).toBe(accents.vividYellow);
 
     expect(semanticTokens.type).toBe(accents.iceCyan);
     expect(semanticTokens['type.defaultLibrary']).toBe(accents.iceCyan);
@@ -186,24 +256,24 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-004)', () => {
     expect(semanticTokens.typeParameter).toBe(accents.iceCyan);
     expect(semanticTokens.namespace).toBe(accents.iceCyan);
 
-    expect(semanticTokens.number).toBe(accents.terracottaOrange);
-    expect(semanticTokens.enumMember).toBe(accents.terracottaOrange);
-    expect(semanticTokens['variable.readonly']).toBe(accents.terracottaOrange);
-    expect(semanticTokens['variable.defaultLibrary']).toBe(accents.terracottaOrange);
-    expect(semanticTokens['property.readonly']).toBe(accents.terracottaOrange);
-    expect(semanticTokens.regexp).toBe(accents.terracottaOrange);
+    expect(semanticTokens.string).toBe(accents.warmGold);
+    expect(semanticTokens.number).toBe(accents.warmGold);
+    expect(semanticTokens.enumMember).toBe(accents.warmGold);
+    expect(semanticTokens.regexp).toBe(accents.warmGold);
+    expect(semanticTokens['variable.readonly.defaultLibrary']).toBe(accents.warmGold);
 
-    expect(semanticTokens.string).toBe(accents.mintTurquoise);
-    expect(semanticTokens.keyword).toEqual({ foreground: accents.skyBlue, italic: true });
+    expect(semanticTokens.keyword).toBe(accents.structureCyan);
+    expect(semanticTokens.selfParameter).toBe(accents.structureCyan);
     expect(semanticTokens.comment).toEqual({ foreground: neutrals.commentForeground, italic: true });
-    expect(semanticTokens.parameter).toEqual({ foreground: neutrals.foreground, italic: true });
-    expect(semanticTokens['parameter.declaration']).toEqual({
-      foreground: neutrals.foreground,
-      italic: true,
-    });
+
     expect(semanticTokens.variable).toBe(neutrals.foreground);
-    expect(semanticTokens.property).toBe(neutrals.secondaryForeground);
-    expect(semanticTokens['property.declaration']).toBe(neutrals.secondaryForeground);
+    expect(semanticTokens['variable.readonly']).toBe(neutrals.foreground);
+    expect(semanticTokens['variable.defaultLibrary']).toBe(neutrals.foreground);
+    expect(semanticTokens.parameter).toBe(neutrals.foreground);
+    expect(semanticTokens['parameter.declaration']).toBe(neutrals.foreground);
+    expect(semanticTokens.property).toBe(neutrals.foreground);
+    expect(semanticTokens['property.declaration']).toBe(neutrals.foreground);
+    expect(semanticTokens['property.readonly']).toBe(neutrals.foreground);
     expect(semanticTokens.operator).toBe(neutrals.secondaryForeground);
     expect(semanticTokens['*.deprecated']).toEqual({ strikethrough: true });
   });
@@ -306,11 +376,11 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-004)', () => {
     expect(isRedCoralHue(redColor)).toBe(true);
     expect(isPurpleHue(redColor)).toBe(false);
 
-    const blueColor = convertHexToHsl(accents.skyBlue);
-    expect(blueColor.hue).toBeGreaterThanOrEqual(0);
-    expect(blueColor.hue).toBeLessThan(MAX_HUE_DEGREES);
-    expect(isPurpleHue(blueColor)).toBe(false);
-    expect(isRedCoralHue(blueColor)).toBe(false);
+    const cyanColor = convertHexToHsl(accents.structureCyan);
+    expect(cyanColor.hue).toBeGreaterThanOrEqual(0);
+    expect(cyanColor.hue).toBeLessThan(MAX_HUE_DEGREES);
+    expect(isPurpleHue(cyanColor)).toBe(false);
+    expect(isRedCoralHue(cyanColor)).toBe(false);
 
     const testFiles = collectTestFiles(TEST_DIR).filter(
       (filePath) => path.basename(filePath) !== 'color-hue.ts',
