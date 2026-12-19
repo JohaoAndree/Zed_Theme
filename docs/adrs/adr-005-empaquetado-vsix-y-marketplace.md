@@ -2,7 +2,7 @@
 
 <!-- Template-Version: 2.4.1. Archivo: docs/adrs/adr-005-empaquetado-vsix-y-marketplace.md -->
 
-- Estado: Accepted (aprobado el 17-12-2026)
+- Estado: Implemented (17-12-2026)
 - Etapa: E1
 - Riesgo: Medio
 - Depende de: ADR-003, ADR-004
