@@ -2,31 +2,13 @@
  * Mapeador puro de reglas sintacticas TextMate desde la paleta semantica.
  */
 
-import type { HexColor, SemanticPalette } from '../palette/semantic-palette.js';
-import type { TokenColorRule, TokenColorSettings } from './theme-document.js';
+import type { SemanticPalette } from '../palette/semantic-palette.js';
+import { createTokenRule, type TokenColorRule } from './theme-document.js';
 
 const FONT_STYLE_ITALIC = 'italic';
 const FONT_STYLE_BOLD = 'bold';
 const FONT_STYLE_UNDERLINE = 'underline';
 const FONT_STYLE_STRIKETHROUGH = 'strikethrough';
-
-function createTokenRule(
-  name: string,
-  scope: string | readonly string[],
-  foreground: HexColor,
-  fontStyle?: string,
-): TokenColorRule {
-  const settings: TokenColorSettings =
-    fontStyle !== undefined
-      ? Object.freeze({ foreground, fontStyle })
-      : Object.freeze({ foreground });
-
-  return Object.freeze({
-    name,
-    scope: Array.isArray(scope) ? Object.freeze([...scope]) : scope,
-    settings,
-  });
-}
 
 function buildCoreSyntaxRules(palette: SemanticPalette): readonly TokenColorRule[] {
   const { accents, neutrals, status } = palette;
