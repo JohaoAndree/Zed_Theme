@@ -23,7 +23,7 @@ import { WCAG_AA_NORMAL_CONTRAST, evaluateContrast } from './wcag-contrast.js';
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(TEST_DIR, '..');
 const ALLOWED_RED_RULE_NAMES = new Set<string>(['Invalid Syntax', 'Diff Deleted', 'Log Errors']);
-const EXPECTED_SEMANTIC_KEYS_COUNT = 33;
+const EXPECTED_SEMANTIC_KEYS_COUNT = 37;
 const EXPECTED_TOKEN_RULES_COUNT = 87;
 const MAX_HUE_DEGREES = 360;
 
@@ -231,9 +231,8 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
     expect(wordOperatorsIndex).toBeGreaterThan(symbolicOperatorsIndex);
   });
 
-  it('CA-3: buildSemanticTokenColors emite 33 claves con const/readonly neutros, selfParameter y solo comment italic', () => {
+  it('CA-3: buildSemanticTokenColors emite 37 claves con const/readonly neutros, selfParameter y solo comment italic', () => {
     expect(Object.keys(semanticTokens)).toHaveLength(EXPECTED_SEMANTIC_KEYS_COUNT);
-    expect('builtinType' in semanticTokens).toBe(false);
 
     const italicSemanticKeys = Object.entries(semanticTokens)
       .filter(([, entry]) => typeof entry === 'object' && entry.italic === true)
@@ -521,6 +520,45 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
       expect(foreground).not.toBe(neutrals.subtleForeground);
       const report = evaluateContrast(foreground, surfaces.level1Focus, WCAG_AA_NORMAL_CONTRAST);
       expect(report.isAccessible).toBe(true);
+    }
+  });
+
+  it('adr-007:CA-4: extiende semanticTokenColors a 37 claves con builtinType, lifetime, label y event', () => {
+    expect(Object.keys(semanticTokens)).toHaveLength(EXPECTED_SEMANTIC_KEYS_COUNT);
+    expect(semanticTokens.builtinType).toBe(accents.iceCyan);
+    expect(semanticTokens.lifetime).toBe(accents.structureCyan);
+    expect(semanticTokens.label).toBe(accents.structureCyan);
+    expect(semanticTokens.event).toBe(neutrals.foreground);
+
+    expect(semanticTokens.builtinType).toBe(
+      requireTokenRule(tokenRules, 'Rust Primitive Types').settings.foreground,
+    );
+    expect(semanticTokens.lifetime).toBe(
+      requireTokenRule(tokenRules, 'Rust Lifetimes and Attribute Punctuation').settings.foreground,
+    );
+
+    const italicSemanticKeys = Object.entries(semanticTokens)
+      .filter(([, entry]) => typeof entry === 'object' && entry.italic === true)
+      .map(([key]) => key);
+    expect(italicSemanticKeys).toEqual(['comment']);
+
+    const document = buildThemeDocument(BASE_SEMANTIC_PALETTE);
+    const semanticKeys = Object.keys(document.semanticTokenColors);
+    const sortedKeys = [...semanticKeys].sort((left, right) =>
+      left < right ? -1 : left > right ? 1 : 0,
+    );
+    expect(semanticKeys).toEqual(sortedKeys);
+
+    for (const [tokenKey, entry] of Object.entries(semanticTokens)) {
+      const foreground = extractSemanticForeground(entry);
+      if (foreground === undefined) {
+        continue;
+      }
+      const hslColor = convertHexToHsl(foreground);
+      expect(isPurpleHue(hslColor), `Morado prohibido en "${tokenKey}"`).toBe(false);
+      expect(isRedCoralHue(hslColor), `Rojo/coral prohibido en "${tokenKey}"`).toBe(false);
+      const report = evaluateContrast(foreground, surfaces.level1Focus, WCAG_AA_NORMAL_CONTRAST);
+      expect(report.isAccessible, `Contraste insuficiente en "${tokenKey}"`).toBe(true);
     }
   });
 });

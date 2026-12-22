@@ -1201,6 +1201,7 @@
     "*.deprecated": {
       "strikethrough": true
     },
+    "builtinType": "#56d4ff",
     "class": "#56d4ff",
     "class.defaultLibrary": "#56d4ff",
     "comment": {
@@ -1210,10 +1211,13 @@
     "decorator": "#ffe600",
     "enum": "#56d4ff",
     "enumMember": "#f2c94c",
+    "event": "#e6e6e6",
     "function": "#ffe600",
     "function.defaultLibrary": "#ffe600",
     "interface": "#56d4ff",
     "keyword": "#3fa9cc",
+    "label": "#3fa9cc",
+    "lifetime": "#3fa9cc",
     "macro": "#ffe600",
     "method": "#ffe600",
     "method.defaultLibrary": "#ffe600",
