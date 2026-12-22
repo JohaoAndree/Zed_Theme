@@ -49,6 +49,7 @@ kubeconfig*
 Thumbs.db
 Desktop.ini
 *.log
+!demo/log-sample.log
 *.tmp
 *.bak
 *.swp

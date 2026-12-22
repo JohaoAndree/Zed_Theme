@@ -85,6 +85,7 @@ Se adopta la **Alternativa 1**: extender el soporte multilenguaje mediante un m�
   - Actualización de `tests/token-colors.test.ts`, `tests/syntax-and-semantic.test.ts` y `tests/vsix-packaging.test.ts` (citando `adr-007:CA-n` y `adr-007:CA-SEC-1`).
   - Regeneración determinista de `themes/zed-carbon-color-theme.json` vía `npm run build`.
   - Incorporación de 16 archivos de muestra sintéticos en `demo/` (HTML, CSS, SCSS, Go, Rust, C, C++, C#, Java, Kotlin, PHP, Shell/Bash, SQL, INI, Log y Plaintext) y actualización de `demo/CHECKLIST-VISUAL.md` (incluyendo guía de inspección con `Developer: Inspect Editor Tokens and Scopes` y documentación explícita del límite nativo de `plaintext` y requisito de gramática externa para Kotlin).
+  - *(Enmienda `E-1`)* Excepción puntual `!demo/log-sample.log` en `.gitignore` (aplicada por Arquitectura) para versionar `demo/log-sample.log` sin recurrir a `git add -f` y conservando el bloqueo global `*.log` para el resto del repositorio.
 - **NO incluye (YAGNI estricto):**
   - Modificaciones a `src/palette/semantic-palette.ts`, `src/theme/workbench-colors.ts`, `src/theme/theme-builder.ts`, `src/theme/json-serializer.ts` o `src/cli/build-theme.ts`.
   - Modificaciones a `package.json`, `.vscodeignore`, `README.md`, `CHANGELOG.md`, `LICENSE` o `.vscode/launch.json` (los metadatos y documentación de publicación pertenecen a `ADR-008`).
@@ -201,7 +202,7 @@ Se adopta la **Alternativa 1**: extender el soporte multilenguaje mediante un m�
      - `demo/log-sample.log`
      - `demo/plaintext-sample.txt`
    - Modificar: `demo/CHECKLIST-VISUAL.md`, `tests/vsix-packaging.test.ts`
-   - Referencia (solo lectura): `demo/typescript-sample.ts`, `demo/python-sample.py`, `.vscodeignore`, `eslint.config.mjs`
+   - Referencia (solo lectura): `demo/typescript-sample.ts`, `demo/python-sample.py`, `.vscodeignore`, `.gitignore`, `eslint.config.mjs`
    - Cambios / Contratos mínimos:
      - **Muestras sintéticas en `demo/`:** cada archivo (15–35 líneas, UTF-8 / LF, dominio sintético de paleta/métricas sin datos reales ni personales, comentarios en español sin tildes) debe ejercitar los constructos mapeados en este ADR para su lenguaje:
        - `html-sample.html`: `<!DOCTYPE html>`, etiquetas estructurales, atributos, strings, entidades (`&amp;`, `&copy;`) y comentarios.
@@ -225,6 +226,7 @@ Se adopta la **Alternativa 1**: extender el soporte multilenguaje mediante un m�
    - Unidades de commit esperadas:
      1. `docs(adr-007): agregar muestras visuales multilenguaje y checklist` (las 16 muestras en `demo/` y `demo/CHECKLIST-VISUAL.md`).
      2. `test(adr-007): validar muestras multilenguaje y exclusion en vsix` (`tests/vsix-packaging.test.ts`).
+     - *(Enmienda `E-1`)* Tras aplicar Arquitectura la excepción `!demo/log-sample.log` en `.gitignore` en esta rama, Implementación cierra el bloqueo posterior a `8ea9067` versionando `demo/log-sample.log` en un commit atómico `docs(adr-007): agregar muestra visual de log`, verificando que `tests/vsix-packaging.test.ts` y `pwsh scripts/verify.ps1` pasen en verde, y registrando el cierre del Paso 3 en `§10`.
    - Cubre: `CA-5`, `CA-6`, `CA-SEC-1`
    - Verificación del paso: `pwsh scripts/verify.ps1`
 
@@ -257,3 +259,4 @@ Se adopta la **Alternativa 1**: extender el soporte multilenguaje mediante un m�
 ### 11. Enmiendas
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
 |---|---|---|---|---|---|---|
+| E-1 | 21-12-2026 | Mayor | §7, §8 paso 3 | Agregar excepción `!demo/log-sample.log` en `.gitignore` (gestionada por Arquitectura) para versionar `demo/log-sample.log` sin usar `git add -f` ni debilitar la regla global `*.log`, y definir el cierre atómico del Paso 3 tras `wip` (`8ea9067`). | Arquitectura / Gemini 4 Neon | Aprobada |
