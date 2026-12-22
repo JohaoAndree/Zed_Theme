@@ -373,7 +373,7 @@ function listExpectedRulesInCascadeOrder(): readonly TokenColorRule[] {
     describeExpectedRule('HTML Tags', ['entity.name.tag', 'entity.name.tag.html'], accents.iceCyan),
     describeExpectedRule(
       'HTML Doctype',
-      ['meta.tag.sgml.doctype.html', 'entity.name.tag.doctype.html'],
+      ['meta.tag.metadata.doctype.html entity.name.tag.html'],
       accents.structureCyan,
     ),
     describeExpectedRule(
@@ -510,7 +510,7 @@ function listExpectedRulesInCascadeOrder(): readonly TokenColorRule[] {
       ],
       accents.vividYellow,
     ),
-    describeExpectedRule('C# Primitive Types', ['keyword.type.cs'], accents.iceCyan),
+    describeExpectedRule('C# Primitive Types', ['source.cs keyword.type'], accents.iceCyan),
     describeExpectedRule(
       'C# Preprocessor Directives',
       ['keyword.preprocessor', 'punctuation.separator.hash.cs'],
@@ -554,7 +554,7 @@ function listExpectedRulesInCascadeOrder(): readonly TokenColorRule[] {
     describeExpectedRule(
       'PHP Primitive Types and Namespaces',
       [
-        'storage.type.primitive.php',
+        'keyword.other.type.php',
         'support.other.namespace.php',
         'entity.name.type.class.php',
         'entity.name.type.namespace.php',

@@ -776,8 +776,7 @@
     {
       "name": "HTML Doctype",
       "scope": [
-        "meta.tag.sgml.doctype.html",
-        "entity.name.tag.doctype.html"
+        "meta.tag.metadata.doctype.html entity.name.tag.html"
       ],
       "settings": {
         "foreground": "#3fa9cc"
@@ -958,7 +957,7 @@
     {
       "name": "C# Primitive Types",
       "scope": [
-        "keyword.type.cs"
+        "source.cs keyword.type"
       ],
       "settings": {
         "foreground": "#56d4ff"
@@ -1032,7 +1031,7 @@
     {
       "name": "PHP Primitive Types and Namespaces",
       "scope": [
-        "storage.type.primitive.php",
+        "keyword.other.type.php",
         "support.other.namespace.php",
         "entity.name.type.class.php",
         "entity.name.type.namespace.php"

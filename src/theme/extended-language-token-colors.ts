@@ -13,7 +13,7 @@ function buildWebLanguageRules(palette: SemanticPalette): readonly TokenColorRul
     createTokenRule('HTML Tags', ['entity.name.tag', 'entity.name.tag.html'], accents.iceCyan),
     createTokenRule(
       'HTML Doctype',
-      ['meta.tag.sgml.doctype.html', 'entity.name.tag.doctype.html'],
+      ['meta.tag.metadata.doctype.html entity.name.tag.html'],
       accents.structureCyan,
     ),
     createTokenRule(
@@ -155,7 +155,7 @@ function buildSystemsAndJvmLanguageRules(palette: SemanticPalette): readonly Tok
       ],
       accents.vividYellow,
     ),
-    createTokenRule('C# Primitive Types', ['keyword.type.cs'], accents.iceCyan),
+    createTokenRule('C# Primitive Types', ['source.cs keyword.type'], accents.iceCyan),
     createTokenRule(
       'C# Preprocessor Directives',
       ['keyword.preprocessor', 'punctuation.separator.hash.cs'],
@@ -204,7 +204,7 @@ function buildScriptingDataAndLogRules(palette: SemanticPalette): readonly Token
     createTokenRule(
       'PHP Primitive Types and Namespaces',
       [
-        'storage.type.primitive.php',
+        'keyword.other.type.php',
         'support.other.namespace.php',
         'entity.name.type.class.php',
         'entity.name.type.namespace.php',

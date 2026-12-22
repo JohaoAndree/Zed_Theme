@@ -407,9 +407,9 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
     }
 
     expect(requireTokenRule(tokenRules, 'HTML Tags').settings.foreground).toBe(accents.iceCyan);
-    expect(requireTokenRule(tokenRules, 'HTML Doctype').settings.foreground).toBe(
-      accents.structureCyan,
-    );
+    const htmlDoctype = requireTokenRule(tokenRules, 'HTML Doctype');
+    expectScopeIncludes(htmlDoctype, 'meta.tag.metadata.doctype.html entity.name.tag.html');
+    expect(htmlDoctype.settings.foreground).toBe(accents.structureCyan);
     expect(requireTokenRule(tokenRules, 'HTML Character Entities').settings.foreground).toBe(
       accents.warmGold,
     );
@@ -434,9 +434,13 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
     expect(
       requireTokenRule(tokenRules, 'C and C++ Primitive Types and Namespaces').settings.foreground,
     ).toBe(accents.iceCyan);
-    expect(requireTokenRule(tokenRules, 'C# Primitive Types').settings.foreground).toBe(
-      accents.iceCyan,
-    );
+    const csharpPrimitives = requireTokenRule(tokenRules, 'C# Primitive Types');
+    const csharpScopes = Array.isArray(csharpPrimitives.scope)
+      ? csharpPrimitives.scope
+      : [csharpPrimitives.scope];
+    expect(csharpScopes).toContain('source.cs keyword.type');
+    expect(csharpScopes).not.toContain('keyword.type');
+    expect(csharpPrimitives.settings.foreground).toBe(accents.iceCyan);
     expect(requireTokenRule(tokenRules, 'C# Enum Members').settings.foreground).toBe(
       accents.warmGold,
     );
@@ -446,9 +450,9 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
     expect(requireTokenRule(tokenRules, 'Java and Kotlin Annotations').settings.foreground).toBe(
       accents.vividYellow,
     );
-    expect(
-      requireTokenRule(tokenRules, 'PHP Primitive Types and Namespaces').settings.foreground,
-    ).toBe(accents.iceCyan);
+    const phpPrimitives = requireTokenRule(tokenRules, 'PHP Primitive Types and Namespaces');
+    expectScopeIncludes(phpPrimitives, 'keyword.other.type.php');
+    expect(phpPrimitives.settings.foreground).toBe(accents.iceCyan);
     expect(requireTokenRule(tokenRules, 'Shell Commands and Builtins').settings.foreground).toBe(
       accents.vividYellow,
     );
