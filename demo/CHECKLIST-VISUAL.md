@@ -30,7 +30,7 @@ Esta guia permite al Responsable validar visualmente el tema en una instancia re
   - Seleccionar `target_metric` o `selectedEntry`: la seleccion activa es cian hielo frio (`#56d4ff`); las demas ocurrencias (`selectionHighlight`) muestran fondo sutil con **borde nitido al 50%**.
   - Abrir busqueda (`Ctrl+F`) sobre el mismo identificador: las coincidencias usan **amarillo/oro calido** (`#ffe600` / `#f2c94c`), claramente diferenciables de la seleccion fria.
 - [ ] **Tipografia e italicas:**
-  - Italica reservada exclusivamente a **comentarios** y `*enfasis*` en Markdown.
+  - Italica reservada exclusivamente a **comentarios** y `*enfasis*` en Markdown (excepcion aceptada en `ADR-007`: los timestamps de `demo/log-sample.log` heredan italica porque `extensions/log` emite `comment log.date`).
   - Sin `fontStyle` en keywords, parametros, operadores, `this`/`self` ni el resto del codigo.
   - Simbolo `@deprecated` (`legacyFormatEntry` en `demo/typescript-sample.ts`) con tachado (`strikethrough`).
 - [ ] **Cobertura de los 7 lenguajes prioritarios:**
@@ -51,11 +51,11 @@ Para verificar empiricamente los scopes TextMate y tokens semanticos en VS Code:
 3. Posiciona el cursor sobre el constructo y comprueba el scope emitido, la regla aplicada y el color final.
 
 - [ ] **Web (HTML, CSS y SCSS):**
-  - `demo/html-sample.html`: `<!DOCTYPE html>` en `#3fa9cc`, etiquetas HTML en `#56d4ff`, entidades (`&amp;`, `&copy;`) en `#f2c94c`.
+  - `demo/html-sample.html`: en `<!DOCTYPE html>` solo `DOCTYPE` sale en `#3fa9cc` (`<!` y `>` en `#9a9a9a`, `html` en `#e6e6e6`), etiquetas HTML en `#56d4ff`, entidades (`&amp;`, `&copy;`) en `#f2c94c`.
   - `demo/css-sample.css`: selectores `.class`/`#id` en `#ffe600`, pseudoselectores `:hover`/`::before` y `@media`/unidades en `#3fa9cc`, propiedades en `#56d4ff`, valores/colores en `#f2c94c`, `--custom-property` en `#e6e6e6`.
-  - `demo/scss-sample.scss`: `$variable` en `#e6e6e6`, `@mixin`/`@include` en `#3fa9cc`, selectores anidados en `#ffe600`.
+  - `demo/scss-sample.scss`: `$variable` en `#e6e6e6`, `@mixin`/`@include` en `#3fa9cc`, `.card` no anidado en `#ffe600` (en selectores anidados, `&` sale en `#56d4ff`, `__title` en `#9a9a9a` y `focus` en `#3fa9cc`).
 - [ ] **Sistemas y JVM (Go, Rust, C, C++, C#, Java y Kotlin):**
-  - `demo/go-sample.go`: primitivos (`int`, `string`, `bool`, `error`) y `package` en `#56d4ff`; etiqueta `ScanLoop` en `#e6e6e6` solo con gramatica TextMate (`#3fa9cc` cuando un servidor de lenguaje emite el token semantico `label`).
+  - `demo/go-sample.go`: primitivos (`int`, `string`, `bool`, `error`) y el nombre de paquete `palette` en `#56d4ff` (la palabra clave `package` sale en `#3fa9cc`); etiqueta `ScanLoop` en `#e6e6e6` solo con gramatica TextMate (`#3fa9cc` cuando un servidor de lenguaje emite el token semantico `label`).
   - `demo/rust-sample.rs`: primitivos y `builtinType` en `#56d4ff`, macros (`macro_rules!`, `println!`) en `#ffe600` (`derive` queda en `#e6e6e6` con la gramatica TextMate integrada), lifetimes `<'a>` en `#3fa9cc`.
   - `demo/c-sample.c`: directivas (`#include`, `#define`) en `#3fa9cc`, macros en `#ffe600`, primitivos en `#56d4ff`.
   - `demo/cpp-sample.cpp`: `std::` y primitivos en `#56d4ff`, directivas en `#3fa9cc`.
@@ -67,5 +67,5 @@ Para verificar empiricamente los scopes TextMate y tokens semanticos en VS Code:
   - `demo/shell-sample.sh`: builtins/comandos en `#ffe600` (`export` y `local` en `#3fa9cc` con gramatica integrada), banderas (`--strict`, `-n`) y variables (`$1`, `${target_file}`) en `#e6e6e6`.
   - `demo/sql-sample.sql`: tipos (`INT`, `VARCHAR`, `TIMESTAMP`, `BOOLEAN`) en `#56d4ff`, funciones (`COUNT`, `AVG`) en `#ffe600`; con gramatica integrada sola, el nombre de tabla sale en `#ffe600` en `CREATE TABLE` y en `#e6e6e6` en `FROM`.
   - `demo/ini-sample.ini`: encabezados `[section]` en `#ffe600` (negrita), claves en `#56d4ff`, separadores en `#3fa9cc`.
-  - `demo/log-sample.log`: `ERROR` en `#ff5252`, `WARN` en `#f2c94c`, `INFO` en `#56d4ff`, `DEBUG` (`token.debug-token`) en `#9a9a9a` (cero morado; `VERBOSE` sale en `#e6e6e6` con la gramatica integrada), timestamps en `#b5b5b5` y constantes en `#f2c94c`. *Nota:* los scopes `log.date` y `log.constant` funcionan de forma nativa en VS Code mediante la gramatica integrada `extensions/log` (`text.log`), sin requerir extension externa.
+  - `demo/log-sample.log`: `ERROR` en `#ff5252`, `WARN` en `#f2c94c`, `INFO` en `#56d4ff`, `DEBUG` (`token.debug-token`) en `#9a9a9a` (cero morado; `VERBOSE` sale en `#e6e6e6` con la gramatica integrada), timestamps en `#b5b5b5` (en italica heredada de `comment log.date`, efecto aceptado) y constantes en `#f2c94c`. *Nota:* los scopes `log.date` y `log.constant` funcionan de forma nativa en VS Code mediante la gramatica integrada `extensions/log` (`text.log`), sin requerir extension externa.
   - `demo/plaintext-sample.txt`: *Limite nativo de `plaintext`.* VS Code no asigna gramatica TextMate a `*.txt`; este tema no inyecta gramaticas sobre `text.plain`, por lo que se renderiza en blanco neutro `#e6e6e6` sobre `#000000` (`16.84:1`).
