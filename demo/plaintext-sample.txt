@@ -1,0 +1,11 @@
+Muestra sintetica en texto plano (plaintext) — Zed Carbon Theme
+
+Limite nativo de VS Code:
+VS Code no asigna gramatica TextMate a los archivos plaintext (*.txt).
+Este tema es 100% declarativo (contributes.themes) y no inyecta
+gramaticas propias sobre text.plain para evitar reglas heuristicas
+sobre prosa arbitraria.
+
+Por lo tanto, el texto plano se renderiza de forma intencional en
+blanco neutro (#e6e6e6) sobre negro absoluto (#000000), con relacion
+de contraste 16.84:1 (WCAG 2.1 AAA).
