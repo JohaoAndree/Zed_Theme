@@ -3,6 +3,7 @@
  */
 
 import type { SemanticPalette } from '../palette/semantic-palette.js';
+import { buildExtendedLanguageTokenColors } from './extended-language-token-colors.js';
 import { createTokenRule, type TokenColorRule } from './theme-document.js';
 
 const FONT_STYLE_ITALIC = 'italic';
@@ -389,5 +390,6 @@ export function buildTokenColors(palette: SemanticPalette): readonly TokenColorR
     ...buildStructuredDataRules(palette),
     ...buildMarkdownRules(palette),
     ...buildDiffAndGitRules(palette),
+    ...buildExtendedLanguageTokenColors(palette),
   ]);
 }

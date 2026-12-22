@@ -762,6 +762,439 @@
       "settings": {
         "foreground": "#b5b5b5"
       }
+    },
+    {
+      "name": "HTML Tags",
+      "scope": [
+        "entity.name.tag",
+        "entity.name.tag.html"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "HTML Doctype",
+      "scope": [
+        "meta.tag.sgml.doctype.html",
+        "entity.name.tag.doctype.html"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "HTML Character Entities",
+      "scope": [
+        "constant.character.entity",
+        "constant.character.entity.html",
+        "punctuation.definition.entity.html"
+      ],
+      "settings": {
+        "foreground": "#f2c94c"
+      }
+    },
+    {
+      "name": "CSS and SCSS Selectors",
+      "scope": [
+        "entity.other.attribute-name.class.css",
+        "entity.other.attribute-name.id.css",
+        "entity.other.attribute-name.class.scss",
+        "entity.other.attribute-name.id.scss"
+      ],
+      "settings": {
+        "foreground": "#ffe600"
+      }
+    },
+    {
+      "name": "CSS and SCSS Pseudo Selectors",
+      "scope": [
+        "entity.other.attribute-name.pseudo-class.css",
+        "entity.other.attribute-name.pseudo-element.css",
+        "entity.other.attribute-name.pseudo-class.scss",
+        "entity.other.attribute-name.pseudo-element.scss"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "CSS and SCSS Properties",
+      "scope": [
+        "support.type.property-name.css",
+        "support.type.property-name.scss",
+        "support.type.vendored.property-name.css"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "CSS and SCSS Values and Colors",
+      "scope": [
+        "support.constant.property-value.css",
+        "support.constant.property-value.scss",
+        "support.constant.font-name.css",
+        "constant.other.color",
+        "constant.other.color.rgb-value.hex.css",
+        "support.constant.color.w3c-standard-color-name.css"
+      ],
+      "settings": {
+        "foreground": "#f2c94c"
+      }
+    },
+    {
+      "name": "CSS and SCSS At-Rules and Units",
+      "scope": [
+        "keyword.control.at-rule.css",
+        "keyword.control.at-rule.scss",
+        "punctuation.definition.keyword.css",
+        "punctuation.definition.keyword.scss",
+        "keyword.other.unit",
+        "keyword.other.important.css"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "CSS and SCSS Variables",
+      "scope": [
+        "variable.css",
+        "variable.argument.css",
+        "variable.scss",
+        "variable.other.scss"
+      ],
+      "settings": {
+        "foreground": "#e6e6e6"
+      }
+    },
+    {
+      "name": "Go Primitive Types and Packages",
+      "scope": [
+        "storage.type.boolean.go",
+        "storage.type.byte.go",
+        "storage.type.error.go",
+        "storage.type.numeric.go",
+        "storage.type.rune.go",
+        "storage.type.string.go",
+        "storage.type.uintptr.go",
+        "entity.name.package.go"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "Rust Primitive Types",
+      "scope": [
+        "storage.type.primitive.rust",
+        "storage.type.numeric.rust"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "Rust Macros and Attributes",
+      "scope": [
+        "entity.name.function.macro.rust",
+        "entity.name.function.macro.rules.rust",
+        "support.macro.rust",
+        "entity.name.function.attribute.rust",
+        "meta.attribute.rust entity.name.function.rust"
+      ],
+      "settings": {
+        "foreground": "#ffe600"
+      }
+    },
+    {
+      "name": "Rust Lifetimes and Attribute Punctuation",
+      "scope": [
+        "entity.name.type.lifetime.rust",
+        "punctuation.definition.lifetime.rust",
+        "storage.modifier.lifetime.rust",
+        "punctuation.definition.attribute.rust"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "C and C++ Primitive Types and Namespaces",
+      "scope": [
+        "storage.type.built-in.primitive.c",
+        "storage.type.built-in.primitive.cpp",
+        "storage.type.built-in.c",
+        "storage.type.built-in.cpp",
+        "entity.name.scope-resolution",
+        "entity.name.scope-resolution.cpp"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "C and C++ Preprocessor Directives",
+      "scope": [
+        "keyword.control.directive",
+        "punctuation.definition.directive"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "C and C++ Preprocessor Macros",
+      "scope": [
+        "entity.name.function.preprocessor",
+        "entity.name.function.preprocessor.c",
+        "entity.name.function.preprocessor.cpp"
+      ],
+      "settings": {
+        "foreground": "#ffe600"
+      }
+    },
+    {
+      "name": "C# Primitive Types",
+      "scope": [
+        "keyword.type.cs"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "C# Preprocessor Directives",
+      "scope": [
+        "keyword.preprocessor",
+        "punctuation.separator.hash.cs"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "C# Variables and Properties",
+      "scope": [
+        "entity.name.variable.local.cs",
+        "entity.name.variable.field.cs",
+        "entity.name.variable.property.cs",
+        "entity.name.variable.parameter.cs"
+      ],
+      "settings": {
+        "foreground": "#e6e6e6"
+      }
+    },
+    {
+      "name": "C# Enum Members",
+      "scope": [
+        "entity.name.variable.enum-member.cs"
+      ],
+      "settings": {
+        "foreground": "#f2c94c"
+      }
+    },
+    {
+      "name": "Java and Kotlin Types",
+      "scope": [
+        "storage.type.primitive.java",
+        "storage.type.object.array.java",
+        "storage.type.generic.java",
+        "storage.type.java",
+        "entity.name.type.class.java",
+        "entity.name.type.class.kotlin",
+        "support.class.kotlin"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "Java and Kotlin Annotations",
+      "scope": [
+        "storage.type.annotation.java",
+        "storage.type.annotation.kotlin"
+      ],
+      "settings": {
+        "foreground": "#ffe600"
+      }
+    },
+    {
+      "name": "Java Annotation Punctuation",
+      "scope": [
+        "punctuation.definition.annotation.java"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "PHP Primitive Types and Namespaces",
+      "scope": [
+        "storage.type.primitive.php",
+        "support.other.namespace.php",
+        "entity.name.type.class.php",
+        "entity.name.type.namespace.php"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "PHP Embedded Tags",
+      "scope": [
+        "punctuation.section.embedded.begin.php",
+        "punctuation.section.embedded.end.php"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "PHP Variables and Sigils",
+      "scope": [
+        "variable.other.php",
+        "variable.other.php punctuation.definition.variable.php"
+      ],
+      "settings": {
+        "foreground": "#e6e6e6"
+      }
+    },
+    {
+      "name": "Shell Commands and Builtins",
+      "scope": [
+        "support.function.builtin.shell",
+        "entity.name.command.shell",
+        "entity.name.function.shell"
+      ],
+      "settings": {
+        "foreground": "#ffe600"
+      }
+    },
+    {
+      "name": "Shell Variables, Flags and Sigils",
+      "scope": [
+        "variable.other.normal.shell",
+        "variable.other.positional.shell",
+        "variable.other.special.shell",
+        "variable.other.bracket.shell",
+        "punctuation.definition.variable.shell",
+        "constant.other.option",
+        "constant.other.option.shell"
+      ],
+      "settings": {
+        "foreground": "#e6e6e6"
+      }
+    },
+    {
+      "name": "SQL Data Types and Objects",
+      "scope": [
+        "storage.type.sql",
+        "constant.other.table-name.sql",
+        "constant.other.database-name.sql"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "SQL Functions",
+      "scope": [
+        "support.function.aggregate.sql",
+        "support.function.sql"
+      ],
+      "settings": {
+        "foreground": "#ffe600"
+      }
+    },
+    {
+      "name": "INI Section Headers",
+      "scope": [
+        "entity.name.section.group-title.ini"
+      ],
+      "settings": {
+        "foreground": "#ffe600",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "INI Keys",
+      "scope": [
+        "keyword.other.definition.ini"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "INI Structural Punctuation",
+      "scope": [
+        "punctuation.definition.entity.ini",
+        "punctuation.separator.key-value.ini"
+      ],
+      "settings": {
+        "foreground": "#3fa9cc"
+      }
+    },
+    {
+      "name": "Log Errors",
+      "scope": [
+        "log.error",
+        "token.error-token"
+      ],
+      "settings": {
+        "foreground": "#ff5252"
+      }
+    },
+    {
+      "name": "Log Warnings",
+      "scope": [
+        "log.warning",
+        "token.warn-token"
+      ],
+      "settings": {
+        "foreground": "#f2c94c"
+      }
+    },
+    {
+      "name": "Log Info",
+      "scope": [
+        "log.info",
+        "token.info-token"
+      ],
+      "settings": {
+        "foreground": "#56d4ff"
+      }
+    },
+    {
+      "name": "Log Debug and Verbose",
+      "scope": [
+        "log.verbose",
+        "log.debug",
+        "token.debug-token"
+      ],
+      "settings": {
+        "foreground": "#9a9a9a"
+      }
+    },
+    {
+      "name": "Log Timestamps",
+      "scope": [
+        "log.date"
+      ],
+      "settings": {
+        "foreground": "#b5b5b5"
+      }
+    },
+    {
+      "name": "Log Constants",
+      "scope": [
+        "log.constant"
+      ],
+      "settings": {
+        "foreground": "#f2c94c"
+      }
     }
   ],
   "semanticTokenColors": {
