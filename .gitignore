@@ -1,8 +1,8 @@
-# Template-Version: 2.3.1
+# Template-Version: 2.5.0
 # Gobernanza agentica privada (solo AGENTS.md es publico en el repositorio)
 /docs/agents/
 /docs/templates/
-# Para proyectos de investigacion/tesis (p. ej. IntentFabric) donde se versionen auditorias, comenta la linea siguiente:
+# En proyectos de investigacion/tesis donde se versionen auditorias, comenta la linea siguiente en Fase 3:
 /docs/reviews/
 
 # Configuraciones locales de herramientas de IA / editores
@@ -16,7 +16,7 @@
 !.vscode/settings.json
 .idea/
 
-# Secretos y variables de entorno locales (nunca versionar)
+# Secretos, credenciales y estado sensible local (sin ocultar modulos de codigo como secrets.py)
 .env
 .env.*
 !.env.example
@@ -24,7 +24,25 @@
 *.key
 *.pfx
 *.p12
-secrets.*
+*.jks
+*.kdbx
+id_rsa*
+id_ed25519*
+secrets.json
+secrets.yaml
+secrets.yml
+secrets.toml
+secrets.ini
+secrets.env
+secrets.txt
+credentials.json
+.npmrc
+.pypirc
+kubeconfig*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
 
 # Sistema operativo y archivos temporales
 .DS_Store
@@ -32,6 +50,7 @@ Thumbs.db
 Desktop.ini
 *.log
 *.tmp
+*.bak
 *.swp
 *~
 
