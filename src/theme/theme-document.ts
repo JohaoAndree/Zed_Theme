@@ -53,3 +53,24 @@ export interface ThemeDocument {
   readonly tokenColors: readonly TokenColorRule[];
   readonly semanticTokenColors: SemanticTokenColors;
 }
+
+/**
+ * Construye una regla TextMate inmutable omitiendo fontStyle cuando no se especifica.
+ */
+export function createTokenRule(
+  name: string,
+  scope: string | readonly string[],
+  foreground: HexColor,
+  fontStyle?: string,
+): TokenColorRule {
+  const settings: TokenColorSettings =
+    fontStyle !== undefined
+      ? Object.freeze({ foreground, fontStyle })
+      : Object.freeze({ foreground });
+
+  return Object.freeze({
+    name,
+    scope: Array.isArray(scope) ? Object.freeze([...scope]) : scope,
+    settings,
+  });
+}

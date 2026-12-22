@@ -1,5 +1,5 @@
 /**
- * Contrato exacto de buildTokenColors contra la tabla de 48 reglas TextMate de ADR-006.
+ * Contrato exacto de buildTokenColors contra las 87 reglas TextMate de ADR-006 y ADR-007.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -369,11 +369,265 @@ function listExpectedRulesInCascadeOrder(): readonly TokenColorRule[] {
       ['meta.diff.range', 'punctuation.definition.range.diff'],
       neutrals.silverForeground,
     ),
+
+    describeExpectedRule('HTML Tags', ['entity.name.tag', 'entity.name.tag.html'], accents.iceCyan),
+    describeExpectedRule(
+      'HTML Doctype',
+      ['meta.tag.metadata.doctype.html entity.name.tag.html'],
+      accents.structureCyan,
+    ),
+    describeExpectedRule(
+      'HTML Character Entities',
+      [
+        'constant.character.entity',
+        'constant.character.entity.html',
+        'punctuation.definition.entity.html',
+      ],
+      accents.warmGold,
+    ),
+    describeExpectedRule(
+      'CSS and SCSS Selectors',
+      [
+        'entity.other.attribute-name.class.css',
+        'entity.other.attribute-name.id.css',
+        'entity.other.attribute-name.class.scss',
+        'entity.other.attribute-name.id.scss',
+      ],
+      accents.vividYellow,
+    ),
+    describeExpectedRule(
+      'CSS and SCSS Pseudo Selectors',
+      [
+        'entity.other.attribute-name.pseudo-class.css',
+        'entity.other.attribute-name.pseudo-element.css',
+        'entity.other.attribute-name.pseudo-class.scss',
+        'entity.other.attribute-name.pseudo-element.scss',
+      ],
+      accents.structureCyan,
+    ),
+    describeExpectedRule(
+      'CSS and SCSS Properties',
+      [
+        'support.type.property-name.css',
+        'support.type.property-name.scss',
+        'support.type.vendored.property-name.css',
+      ],
+      accents.iceCyan,
+    ),
+    describeExpectedRule(
+      'CSS and SCSS Values and Colors',
+      [
+        'support.constant.property-value.css',
+        'support.constant.property-value.scss',
+        'support.constant.font-name.css',
+        'constant.other.color',
+        'constant.other.color.rgb-value.hex.css',
+        'support.constant.color.w3c-standard-color-name.css',
+      ],
+      accents.warmGold,
+    ),
+    describeExpectedRule(
+      'CSS and SCSS At-Rules and Units',
+      [
+        'keyword.control.at-rule.css',
+        'keyword.control.at-rule.scss',
+        'punctuation.definition.keyword.css',
+        'punctuation.definition.keyword.scss',
+        'keyword.other.unit',
+        'keyword.other.important.css',
+      ],
+      accents.structureCyan,
+    ),
+    describeExpectedRule(
+      'CSS and SCSS Variables',
+      ['variable.css', 'variable.argument.css', 'variable.scss', 'variable.other.scss'],
+      neutrals.foreground,
+    ),
+
+    describeExpectedRule(
+      'Go Primitive Types and Packages',
+      [
+        'storage.type.boolean.go',
+        'storage.type.byte.go',
+        'storage.type.error.go',
+        'storage.type.numeric.go',
+        'storage.type.rune.go',
+        'storage.type.string.go',
+        'storage.type.uintptr.go',
+        'entity.name.package.go',
+      ],
+      accents.iceCyan,
+    ),
+    describeExpectedRule(
+      'Rust Primitive Types',
+      ['storage.type.primitive.rust', 'storage.type.numeric.rust'],
+      accents.iceCyan,
+    ),
+    describeExpectedRule(
+      'Rust Macros and Attributes',
+      [
+        'entity.name.function.macro.rust',
+        'entity.name.function.macro.rules.rust',
+        'support.macro.rust',
+        'entity.name.function.attribute.rust',
+        'meta.attribute.rust entity.name.function.rust',
+      ],
+      accents.vividYellow,
+    ),
+    describeExpectedRule(
+      'Rust Lifetimes and Attribute Punctuation',
+      [
+        'entity.name.type.lifetime.rust',
+        'punctuation.definition.lifetime.rust',
+        'storage.modifier.lifetime.rust',
+        'punctuation.definition.attribute.rust',
+      ],
+      accents.structureCyan,
+    ),
+    describeExpectedRule(
+      'C and C++ Primitive Types and Namespaces',
+      [
+        'storage.type.built-in.primitive.c',
+        'storage.type.built-in.primitive.cpp',
+        'storage.type.built-in.c',
+        'storage.type.built-in.cpp',
+        'entity.name.scope-resolution',
+        'entity.name.scope-resolution.cpp',
+      ],
+      accents.iceCyan,
+    ),
+    describeExpectedRule(
+      'C and C++ Preprocessor Directives',
+      ['keyword.control.directive', 'punctuation.definition.directive'],
+      accents.structureCyan,
+    ),
+    describeExpectedRule(
+      'C and C++ Preprocessor Macros',
+      [
+        'entity.name.function.preprocessor',
+        'entity.name.function.preprocessor.c',
+        'entity.name.function.preprocessor.cpp',
+      ],
+      accents.vividYellow,
+    ),
+    describeExpectedRule('C# Primitive Types', ['source.cs keyword.type'], accents.iceCyan),
+    describeExpectedRule(
+      'C# Preprocessor Directives',
+      ['keyword.preprocessor', 'punctuation.separator.hash.cs'],
+      accents.structureCyan,
+    ),
+    describeExpectedRule(
+      'C# Variables and Properties',
+      [
+        'entity.name.variable.local.cs',
+        'entity.name.variable.field.cs',
+        'entity.name.variable.property.cs',
+        'entity.name.variable.parameter.cs',
+      ],
+      neutrals.foreground,
+    ),
+    describeExpectedRule('C# Enum Members', ['entity.name.variable.enum-member.cs'], accents.warmGold),
+    describeExpectedRule(
+      'Java and Kotlin Types',
+      [
+        'storage.type.primitive.java',
+        'storage.type.object.array.java',
+        'storage.type.generic.java',
+        'storage.type.java',
+        'entity.name.type.class.java',
+        'entity.name.type.class.kotlin',
+        'support.class.kotlin',
+      ],
+      accents.iceCyan,
+    ),
+    describeExpectedRule(
+      'Java and Kotlin Annotations',
+      ['storage.type.annotation.java', 'storage.type.annotation.kotlin'],
+      accents.vividYellow,
+    ),
+    describeExpectedRule(
+      'Java Annotation Punctuation',
+      ['punctuation.definition.annotation.java'],
+      accents.structureCyan,
+    ),
+
+    describeExpectedRule(
+      'PHP Primitive Types and Namespaces',
+      [
+        'keyword.other.type.php',
+        'support.other.namespace.php',
+        'entity.name.type.class.php',
+        'entity.name.type.namespace.php',
+      ],
+      accents.iceCyan,
+    ),
+    describeExpectedRule(
+      'PHP Embedded Tags',
+      ['punctuation.section.embedded.begin.php', 'punctuation.section.embedded.end.php'],
+      accents.structureCyan,
+    ),
+    describeExpectedRule(
+      'PHP Variables and Sigils',
+      ['variable.other.php', 'variable.other.php punctuation.definition.variable.php'],
+      neutrals.foreground,
+    ),
+    describeExpectedRule(
+      'Shell Commands and Builtins',
+      ['support.function.builtin.shell', 'entity.name.command.shell', 'entity.name.function.shell'],
+      accents.vividYellow,
+    ),
+    describeExpectedRule(
+      'Shell Variables, Flags and Sigils',
+      [
+        'variable.other.normal.shell',
+        'variable.other.positional.shell',
+        'variable.other.special.shell',
+        'variable.other.bracket.shell',
+        'punctuation.definition.variable.shell',
+        'constant.other.option',
+        'constant.other.option.shell',
+      ],
+      neutrals.foreground,
+    ),
+    describeExpectedRule(
+      'SQL Data Types and Objects',
+      ['storage.type.sql', 'constant.other.table-name.sql', 'constant.other.database-name.sql'],
+      accents.iceCyan,
+    ),
+    describeExpectedRule(
+      'SQL Functions',
+      ['support.function.aggregate.sql', 'support.function.sql'],
+      accents.vividYellow,
+    ),
+    describeExpectedRule(
+      'INI Section Headers',
+      ['entity.name.section.group-title.ini'],
+      accents.vividYellow,
+      BOLD,
+    ),
+    describeExpectedRule('INI Keys', ['keyword.other.definition.ini'], accents.iceCyan),
+    describeExpectedRule(
+      'INI Structural Punctuation',
+      ['punctuation.definition.entity.ini', 'punctuation.separator.key-value.ini'],
+      accents.structureCyan,
+    ),
+    describeExpectedRule('Log Errors', ['log.error', 'token.error-token'], status.error),
+    describeExpectedRule('Log Warnings', ['log.warning', 'token.warn-token'], status.warning),
+    describeExpectedRule('Log Info', ['log.info', 'token.info-token'], status.info),
+    describeExpectedRule(
+      'Log Debug and Verbose',
+      ['log.verbose', 'log.debug', 'token.debug-token'],
+      neutrals.mutedForeground,
+    ),
+    describeExpectedRule('Log Timestamps', ['log.date'], neutrals.silverForeground),
+    describeExpectedRule('Log Constants', ['log.constant'], accents.warmGold),
   ];
 }
 
-describe('Contrato exacto de reglas TextMate (ADR-006, seccion 8 paso 3)', () => {
-  it('CA-1, CA-2: buildTokenColors emite exactamente las 48 reglas de la especificacion en orden de cascada', () => {
-    expect(buildTokenColors(BASE_SEMANTIC_PALETTE)).toStrictEqual(listExpectedRulesInCascadeOrder());
+describe('Contrato exacto de reglas TextMate (ADR-006 y ADR-007)', () => {
+  it('adr-007:CA-1: buildTokenColors conserva las 48 reglas base y agrega las 39 extendidas en orden de cascada', () => {
+    const rules = buildTokenColors(BASE_SEMANTIC_PALETTE);
+    expect(rules).toHaveLength(87);
+    expect(rules).toStrictEqual(listExpectedRulesInCascadeOrder());
   });
 });

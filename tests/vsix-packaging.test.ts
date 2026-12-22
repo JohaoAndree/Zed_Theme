@@ -46,11 +46,27 @@ const EXPECTED_VSIX_EXTENSION_ENTRIES = [
 
 const EXPECTED_DEMO_FILES = [
   'CHECKLIST-VISUAL.md',
+  'c-sample.c',
+  'cpp-sample.cpp',
+  'csharp-sample.cs',
+  'css-sample.css',
   'diff-sample.diff',
+  'go-sample.go',
+  'html-sample.html',
+  'ini-sample.ini',
+  'java-sample.java',
   'json-sample.json',
+  'kotlin-sample.kt',
+  'log-sample.log',
   'markdown-sample.md',
+  'php-sample.php',
+  'plaintext-sample.txt',
   'powershell-sample.ps1',
   'python-sample.py',
+  'rust-sample.rs',
+  'scss-sample.scss',
+  'shell-sample.sh',
+  'sql-sample.sql',
   'typescript-sample.ts',
   'yaml-sample.yaml',
 ];
@@ -101,6 +117,7 @@ interface PackageManifest {
   readonly engines?: Readonly<Record<string, string>>;
   readonly categories?: readonly string[];
   readonly contributes?: {
+    readonly grammars?: readonly unknown[];
     readonly themes?: readonly {
       readonly id?: string;
       readonly label?: string;
@@ -294,15 +311,21 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     expect(hostConfig?.args).toContain('${workspaceFolder}/demo');
   });
 
-  it('CA-4: demo/ contiene las 7 muestras sinteticas, CHECKLIST-VISUAL.md y ESLint ignora demo/**', () => {
+  it('adr-007:CA-5: demo/ contiene los 24 archivos de muestra y CHECKLIST-VISUAL.md documenta inspeccion multilenguaje', () => {
     const demoDir = path.join(REPO_ROOT, 'demo');
     expect(existsSync(demoDir)).toBe(true);
+    expect(EXPECTED_DEMO_FILES).toHaveLength(24);
 
     for (const fileName of EXPECTED_DEMO_FILES) {
       const filePath = path.join(demoDir, fileName);
       expect(existsSync(filePath), `Falta archivo de demo: ${fileName}`).toBe(true);
       expect(readFileSync(filePath, 'utf8').trim().length).toBeGreaterThan(0);
     }
+
+    const checklistContent = readFileSync(path.join(demoDir, 'CHECKLIST-VISUAL.md'), 'utf8');
+    expect(checklistContent).toContain('Developer: Inspect Editor Tokens and Scopes');
+    expect(checklistContent).toContain('kotlin-sample.kt');
+    expect(checklistContent).toContain('plaintext-sample.txt');
 
     const eslintConfigSource = readFileSync(path.join(REPO_ROOT, 'eslint.config.mjs'), 'utf8');
     expect(eslintConfigSource).toContain("'demo/**'");
@@ -328,8 +351,10 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     });
 
     it(
-      'CA-SEC-1: ni vsce ls ni el .vsix real filtran rutas internas, configuracion o archivos de desarrollo',
+      'adr-007:CA-SEC-1: ni vsce ls ni el .vsix real filtran demo/ ni rutas internas, y package.json carece de grammars',
       () => {
+        const manifest = readPackageManifest();
+        expect(manifest.contributes?.grammars).toBeUndefined();
         assertNoForbiddenPaths(listPackagedFiles());
         assertNoForbiddenPaths(vsixSnapshot.zipEntries);
       },

@@ -29,6 +29,8 @@ export function buildSemanticTokenColors(palette: SemanticPalette): SemanticToke
     struct: accents.iceCyan,
     typeParameter: accents.iceCyan,
     namespace: accents.iceCyan,
+    // builtinType respaldado por rust-analyzer Semantic Syntax Highlighting (paridad con Rust Primitive Types).
+    builtinType: accents.iceCyan,
 
     string: accents.warmGold,
     number: accents.warmGold,
@@ -39,6 +41,10 @@ export function buildSemanticTokenColors(palette: SemanticPalette): SemanticToke
     keyword: accents.structureCyan,
     // selfParameter respaldado por Microsoft Pylance Semantic Highlighting.
     selfParameter: accents.structureCyan,
+    // lifetime respaldado por rust-analyzer Semantic Syntax Highlighting (paridad con Rust Lifetimes).
+    lifetime: accents.structureCyan,
+    // label respaldado por VS Code Semantic Highlighting Guide para etiquetas de bucle/salto.
+    label: accents.structureCyan,
 
     comment: Object.freeze({ foreground: neutrals.commentForeground, italic: true }),
 
@@ -50,6 +56,8 @@ export function buildSemanticTokenColors(palette: SemanticPalette): SemanticToke
     property: neutrals.foreground,
     'property.declaration': neutrals.foreground,
     'property.readonly': neutrals.foreground,
+    // event respaldado por VS Code Semantic Highlighting Guide para eventos en C# y TypeScript.
+    event: neutrals.foreground,
 
     operator: neutrals.secondaryForeground,
 

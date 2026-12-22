@@ -22,9 +22,9 @@ import { WCAG_AA_NORMAL_CONTRAST, evaluateContrast } from './wcag-contrast.js';
 
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(TEST_DIR, '..');
-const ALLOWED_RED_RULE_NAMES = new Set<string>(['Invalid Syntax', 'Diff Deleted']);
-const EXPECTED_SEMANTIC_KEYS_COUNT = 33;
-const EXPECTED_TOKEN_RULES_COUNT = 48;
+const ALLOWED_RED_RULE_NAMES = new Set<string>(['Invalid Syntax', 'Diff Deleted', 'Log Errors']);
+const EXPECTED_SEMANTIC_KEYS_COUNT = 37;
+const EXPECTED_TOKEN_RULES_COUNT = 87;
 const MAX_HUE_DEGREES = 360;
 
 function requireTokenRule(rules: readonly TokenColorRule[], ruleName: string): TokenColorRule {
@@ -84,6 +84,7 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
       'Markdown Headings',
       'Markdown Bold',
       'Diff Headers',
+      'INI Section Headers',
       'Invalid Syntax',
       'Markdown Link URLs',
       'Deprecated Syntax',
@@ -230,9 +231,8 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
     expect(wordOperatorsIndex).toBeGreaterThan(symbolicOperatorsIndex);
   });
 
-  it('CA-3: buildSemanticTokenColors emite 33 claves con const/readonly neutros, selfParameter y solo comment italic', () => {
+  it('CA-3: buildSemanticTokenColors emite 37 claves con const/readonly neutros, selfParameter y solo comment italic', () => {
     expect(Object.keys(semanticTokens)).toHaveLength(EXPECTED_SEMANTIC_KEYS_COUNT);
-    expect('builtinType' in semanticTokens).toBe(false);
 
     const italicSemanticKeys = Object.entries(semanticTokens)
       .filter(([, entry]) => typeof entry === 'object' && entry.italic === true)
@@ -392,6 +392,177 @@ describe('Sintaxis TextMate y resaltado semantico (ADR-006)', () => {
         duplicateHslDeclaration.test(content),
         `Funcion HSL duplicada encontrada en ${filePath}`,
       ).toBe(false);
+    }
+  });
+
+  it('adr-007:CA-2: cubre los 12 grupos multilenguaje con precedencia correcta y sin meta.* sueltos', () => {
+    for (const rule of tokenRules) {
+      const scopes = Array.isArray(rule.scope) ? rule.scope : [rule.scope];
+      expect(scopes, `meta.function-call suelto en "${rule.name}"`).not.toContain(
+        'meta.function-call',
+      );
+      expect(scopes, `meta.attribute.rust suelto en "${rule.name}"`).not.toContain(
+        'meta.attribute.rust',
+      );
+    }
+
+    expect(requireTokenRule(tokenRules, 'HTML Tags').settings.foreground).toBe(accents.iceCyan);
+    const htmlDoctype = requireTokenRule(tokenRules, 'HTML Doctype');
+    expectScopeIncludes(htmlDoctype, 'meta.tag.metadata.doctype.html entity.name.tag.html');
+    expect(htmlDoctype.settings.foreground).toBe(accents.structureCyan);
+    expect(requireTokenRule(tokenRules, 'HTML Character Entities').settings.foreground).toBe(
+      accents.warmGold,
+    );
+    expect(requireTokenRule(tokenRules, 'CSS and SCSS Selectors').settings.foreground).toBe(
+      accents.vividYellow,
+    );
+    expect(requireTokenRule(tokenRules, 'CSS and SCSS Properties').settings.foreground).toBe(
+      accents.iceCyan,
+    );
+    expect(requireTokenRule(tokenRules, 'Go Primitive Types and Packages').settings.foreground).toBe(
+      accents.iceCyan,
+    );
+    expect(requireTokenRule(tokenRules, 'Rust Primitive Types').settings.foreground).toBe(
+      accents.iceCyan,
+    );
+    expect(requireTokenRule(tokenRules, 'Rust Macros and Attributes').settings.foreground).toBe(
+      accents.vividYellow,
+    );
+    expect(
+      requireTokenRule(tokenRules, 'Rust Lifetimes and Attribute Punctuation').settings.foreground,
+    ).toBe(accents.structureCyan);
+    expect(
+      requireTokenRule(tokenRules, 'C and C++ Primitive Types and Namespaces').settings.foreground,
+    ).toBe(accents.iceCyan);
+    const csharpPrimitives = requireTokenRule(tokenRules, 'C# Primitive Types');
+    const csharpScopes = Array.isArray(csharpPrimitives.scope)
+      ? csharpPrimitives.scope
+      : [csharpPrimitives.scope];
+    expect(csharpScopes).toContain('source.cs keyword.type');
+    expect(csharpScopes).not.toContain('keyword.type');
+    expect(csharpPrimitives.settings.foreground).toBe(accents.iceCyan);
+    expect(requireTokenRule(tokenRules, 'C# Enum Members').settings.foreground).toBe(
+      accents.warmGold,
+    );
+    expect(requireTokenRule(tokenRules, 'Java and Kotlin Types').settings.foreground).toBe(
+      accents.iceCyan,
+    );
+    expect(requireTokenRule(tokenRules, 'Java and Kotlin Annotations').settings.foreground).toBe(
+      accents.vividYellow,
+    );
+    const phpPrimitives = requireTokenRule(tokenRules, 'PHP Primitive Types and Namespaces');
+    expectScopeIncludes(phpPrimitives, 'keyword.other.type.php');
+    expect(phpPrimitives.settings.foreground).toBe(accents.iceCyan);
+    expect(requireTokenRule(tokenRules, 'Shell Commands and Builtins').settings.foreground).toBe(
+      accents.vividYellow,
+    );
+    expect(
+      requireTokenRule(tokenRules, 'Shell Variables, Flags and Sigils').settings.foreground,
+    ).toBe(neutrals.foreground);
+    expect(requireTokenRule(tokenRules, 'SQL Data Types and Objects').settings.foreground).toBe(
+      accents.iceCyan,
+    );
+    expect(requireTokenRule(tokenRules, 'SQL Functions').settings.foreground).toBe(
+      accents.vividYellow,
+    );
+    expect(requireTokenRule(tokenRules, 'INI Section Headers').settings.foreground).toBe(
+      accents.vividYellow,
+    );
+    expect(requireTokenRule(tokenRules, 'INI Section Headers').settings.fontStyle).toBe('bold');
+    expect(requireTokenRule(tokenRules, 'INI Keys').settings.foreground).toBe(accents.iceCyan);
+    expect(requireTokenRule(tokenRules, 'Log Errors').settings.foreground).toBe(status.error);
+    expect(requireTokenRule(tokenRules, 'Log Warnings').settings.foreground).toBe(status.warning);
+    expect(requireTokenRule(tokenRules, 'Log Info').settings.foreground).toBe(status.info);
+    expect(requireTokenRule(tokenRules, 'Log Timestamps').settings.foreground).toBe(
+      neutrals.silverForeground,
+    );
+    expect(requireTokenRule(tokenRules, 'Log Constants').settings.foreground).toBe(
+      accents.warmGold,
+    );
+
+    const phpVariables = requireTokenRule(tokenRules, 'PHP Variables and Sigils');
+    const phpScopes = Array.isArray(phpVariables.scope) ? phpVariables.scope : [phpVariables.scope];
+    expect(phpScopes).not.toContain('variable.language.this');
+    expect(requireTokenRule(tokenRules, 'Language Variables').settings.foreground).toBe(
+      accents.structureCyan,
+    );
+
+    const findIndex = (name: string): number => tokenRules.findIndex((rule) => rule.name === name);
+    expect(findIndex('Java and Kotlin Annotations')).toBeGreaterThan(
+      findIndex('Java and Kotlin Types'),
+    );
+    expect(findIndex('INI Keys')).toBeGreaterThan(findIndex('Keywords and Storage'));
+    expect(findIndex('CSS and SCSS Selectors')).toBeGreaterThan(
+      findIndex('Properties and Attributes'),
+    );
+  });
+
+  it('adr-007:CA-3: neutraliza token.debug-token sin morado y mantiene rojo limitado a 3 reglas diagnosticas', () => {
+    const debugRule = requireTokenRule(tokenRules, 'Log Debug and Verbose');
+    expectScopeIncludes(debugRule, 'token.debug-token');
+    expect(debugRule.settings.foreground).toBe(neutrals.mutedForeground);
+    expect(isPurpleHue(convertHexToHsl(neutrals.mutedForeground))).toBe(false);
+
+    const redRules = tokenRules
+      .filter((rule) => {
+        const foreground = rule.settings.foreground;
+        return foreground !== undefined && isRedCoralHue(convertHexToHsl(foreground));
+      })
+      .map((rule) => rule.name);
+    expect(redRules).toEqual(['Invalid Syntax', 'Diff Deleted', 'Log Errors']);
+
+    const italicRules = tokenRules
+      .filter((rule) => rule.settings.fontStyle === 'italic')
+      .map((rule) => rule.name);
+    expect(italicRules).toEqual(['Comments', 'Markdown Italic']);
+
+    for (const rule of tokenRules) {
+      const foreground = rule.settings.foreground;
+      if (foreground === undefined) {
+        continue;
+      }
+      expect(foreground).not.toBe(neutrals.subtleForeground);
+      const report = evaluateContrast(foreground, surfaces.level1Focus, WCAG_AA_NORMAL_CONTRAST);
+      expect(report.isAccessible).toBe(true);
+    }
+  });
+
+  it('adr-007:CA-4: extiende semanticTokenColors a 37 claves con builtinType, lifetime, label y event', () => {
+    expect(Object.keys(semanticTokens)).toHaveLength(EXPECTED_SEMANTIC_KEYS_COUNT);
+    expect(semanticTokens.builtinType).toBe(accents.iceCyan);
+    expect(semanticTokens.lifetime).toBe(accents.structureCyan);
+    expect(semanticTokens.label).toBe(accents.structureCyan);
+    expect(semanticTokens.event).toBe(neutrals.foreground);
+
+    expect(semanticTokens.builtinType).toBe(
+      requireTokenRule(tokenRules, 'Rust Primitive Types').settings.foreground,
+    );
+    expect(semanticTokens.lifetime).toBe(
+      requireTokenRule(tokenRules, 'Rust Lifetimes and Attribute Punctuation').settings.foreground,
+    );
+
+    const italicSemanticKeys = Object.entries(semanticTokens)
+      .filter(([, entry]) => typeof entry === 'object' && entry.italic === true)
+      .map(([key]) => key);
+    expect(italicSemanticKeys).toEqual(['comment']);
+
+    const document = buildThemeDocument(BASE_SEMANTIC_PALETTE);
+    const semanticKeys = Object.keys(document.semanticTokenColors);
+    const sortedKeys = [...semanticKeys].sort((left, right) =>
+      left < right ? -1 : left > right ? 1 : 0,
+    );
+    expect(semanticKeys).toEqual(sortedKeys);
+
+    for (const [tokenKey, entry] of Object.entries(semanticTokens)) {
+      const foreground = extractSemanticForeground(entry);
+      if (foreground === undefined) {
+        continue;
+      }
+      const hslColor = convertHexToHsl(foreground);
+      expect(isPurpleHue(hslColor), `Morado prohibido en "${tokenKey}"`).toBe(false);
+      expect(isRedCoralHue(hslColor), `Rojo/coral prohibido en "${tokenKey}"`).toBe(false);
+      const report = evaluateContrast(foreground, surfaces.level1Focus, WCAG_AA_NORMAL_CONTRAST);
+      expect(report.isAccessible, `Contraste insuficiente en "${tokenKey}"`).toBe(true);
     }
   });
 });
