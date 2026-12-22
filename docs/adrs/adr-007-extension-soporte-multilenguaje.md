@@ -251,6 +251,7 @@ Se adopta la **Alternativa 1**: extender el soporte multilenguaje mediante un m�
 ### 10. Registro de cambios de la Parte B
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
+| 21-12-2026 | Paso 1 | `feat(adr-007): extraer fabrica de reglas y modulo multilenguaje` (`a219384`), `feat(adr-007): integrar reglas multilenguaje, pruebas y tema compilado` (`3059c61`) | `src/theme/theme-document.ts`, `src/theme/extended-language-token-colors.ts`, `src/theme/token-colors.ts`, `tests/token-colors.test.ts`, `tests/syntax-and-semantic.test.ts`, `themes/zed-carbon-color-theme.json` | Se extrajo `createTokenRule`, se creo el modulo de 39 reglas multilenguaje, se integro en `buildTokenColors` (87 reglas), se actualizaron pruebas (`adr-007:CA-1`, `adr-007:CA-2`, `adr-007:CA-3`) y se regenero el tema sin deriva | `pwsh scripts/verify.ps1` -> OK (46/46 pruebas) |
 
 ### 11. Enmiendas
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
