@@ -55,17 +55,17 @@ Para verificar empiricamente los scopes TextMate y tokens semanticos en VS Code:
   - `demo/css-sample.css`: selectores `.class`/`#id` en `#ffe600`, pseudoselectores `:hover`/`::before` y `@media`/unidades en `#3fa9cc`, propiedades en `#56d4ff`, valores/colores en `#f2c94c`, `--custom-property` en `#e6e6e6`.
   - `demo/scss-sample.scss`: `$variable` en `#e6e6e6`, `@mixin`/`@include` en `#3fa9cc`, selectores anidados en `#ffe600`.
 - [ ] **Sistemas y JVM (Go, Rust, C, C++, C#, Java y Kotlin):**
-  - `demo/go-sample.go`: primitivos y `package` en `#56d4ff`, etiqueta `ScanLoop` (`label`) en `#3fa9cc`.
-  - `demo/rust-sample.rs`: primitivos y `builtinType` en `#56d4ff`, macros/atributos (`macro_rules!`, `println!`, `derive`) en `#ffe600`, lifetimes `<'a>` en `#3fa9cc`.
+  - `demo/go-sample.go`: primitivos (`int`, `string`, `bool`, `error`) y `package` en `#56d4ff`; etiqueta `ScanLoop` en `#e6e6e6` solo con gramatica TextMate (`#3fa9cc` cuando un servidor de lenguaje emite el token semantico `label`).
+  - `demo/rust-sample.rs`: primitivos y `builtinType` en `#56d4ff`, macros (`macro_rules!`, `println!`) en `#ffe600` (`derive` queda en `#e6e6e6` con la gramatica TextMate integrada), lifetimes `<'a>` en `#3fa9cc`.
   - `demo/c-sample.c`: directivas (`#include`, `#define`) en `#3fa9cc`, macros en `#ffe600`, primitivos en `#56d4ff`.
   - `demo/cpp-sample.cpp`: `std::` y primitivos en `#56d4ff`, directivas en `#3fa9cc`.
-  - `demo/csharp-sample.cs`: primitivos en `#56d4ff`, `#region`/`#nullable` en `#3fa9cc`, variables/propiedades/eventos en `#e6e6e6`, miembros de enum en `#f2c94c`.
+  - `demo/csharp-sample.cs`: primitivos en `#56d4ff`, `#region` en `#3fa9cc` (en `#nullable`, `#` sale en `#3fa9cc` y la palabra `nullable` en `#e6e6e6` con gramatica sola), variables/propiedades/eventos en `#e6e6e6`, miembros de enum en `#f2c94c`.
   - `demo/java-sample.java`: anotaciones (`@Override`, `@Deprecated`) en `#ffe600`, primitivos/genericos/arreglos en `#56d4ff`, puntuacion `@` en `#3fa9cc`.
   - `demo/kotlin-sample.kt`: *Nota de gramatica externa.* VS Code no incluye gramatica integrada para Kotlin; instala una extension de lenguaje (p. ej. `fwcd.kotlin`) para validar `@Deprecated`, `data class` y tipos anulables.
 - [ ] **Scripting, datos, logs y texto plano:**
   - `demo/php-sample.php`: `<?php` en `#3fa9cc`, tipos/namespaces en `#56d4ff`, `$variable` en `#e6e6e6`, `$this` preservado en `#3fa9cc`.
-  - `demo/shell-sample.sh`: builtins/comandos en `#ffe600`, banderas (`--strict`, `-n`) y variables (`$1`, `${target_file}`) en `#e6e6e6`.
-  - `demo/sql-sample.sql`: tipos (`INT`, `VARCHAR`, `TIMESTAMP`, `BOOLEAN`) y nombres de tabla en `#56d4ff`, funciones (`COUNT`, `AVG`) en `#ffe600`.
+  - `demo/shell-sample.sh`: builtins/comandos en `#ffe600` (`export` y `local` en `#3fa9cc` con gramatica integrada), banderas (`--strict`, `-n`) y variables (`$1`, `${target_file}`) en `#e6e6e6`.
+  - `demo/sql-sample.sql`: tipos (`INT`, `VARCHAR`, `TIMESTAMP`, `BOOLEAN`) en `#56d4ff`, funciones (`COUNT`, `AVG`) en `#ffe600`; con gramatica integrada sola, el nombre de tabla sale en `#ffe600` en `CREATE TABLE` y en `#e6e6e6` en `FROM`.
   - `demo/ini-sample.ini`: encabezados `[section]` en `#ffe600` (negrita), claves en `#56d4ff`, separadores en `#3fa9cc`.
-  - `demo/log-sample.log`: `ERROR` en `#ff5252`, `WARN` en `#f2c94c`, `INFO` en `#56d4ff`, `DEBUG`/`VERBOSE` (`token.debug-token`) en `#9a9a9a` (cero morado), timestamps en `#b5b5b5`. *Nota:* los scopes `log.date` y `log.constant` requieren una extension de gramatica Log (p. ej. *Log File Highlighter*); los `token.*-token` funcionan de forma nativa en Output/Log.
+  - `demo/log-sample.log`: `ERROR` en `#ff5252`, `WARN` en `#f2c94c`, `INFO` en `#56d4ff`, `DEBUG` (`token.debug-token`) en `#9a9a9a` (cero morado; `VERBOSE` sale en `#e6e6e6` con la gramatica integrada), timestamps en `#b5b5b5` y constantes en `#f2c94c`. *Nota:* los scopes `log.date` y `log.constant` funcionan de forma nativa en VS Code mediante la gramatica integrada `extensions/log` (`text.log`), sin requerir extension externa.
   - `demo/plaintext-sample.txt`: *Limite nativo de `plaintext`.* VS Code no asigna gramatica TextMate a `*.txt`; este tema no inyecta gramaticas sobre `text.plain`, por lo que se renderiza en blanco neutro `#e6e6e6` sobre `#000000` (`16.84:1`).

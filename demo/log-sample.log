@@ -1,6 +1,17 @@
 # Muestra sintetica Log para timestamps, niveles y constantes.
 2026-12-21T23:00:00Z INFO Palette loader initialized for zed-carbon-theme
-2026-12-21T23:00:01Z DEBUG Loaded 87 TextMate rules and 37 semantic tokens
-2026-12-21T23:00:02Z WARN Optional Kotlin grammar extension not detected: fwcd.kotlin
-2026-12-21T23:00:03Z ERROR Contrast threshold check failed for synthetic sample token=demo-low
-2026-12-21T23:00:04Z VERBOSE Finished deterministic export status=OK durationMs=18
+2026-12-21T23:00:01Z INFO Loaded surface_focus=#000000 surface_frame=#0a0a0a
+2026-12-21T23:00:02Z INFO Loaded surface_elevated=#141414
+2026-12-21T23:00:03Z DEBUG Loaded 87 TextMate rules
+2026-12-21T23:00:04Z DEBUG Loaded 37 semantic token rules
+2026-12-21T23:00:05Z DEBUG Verified zero purple hues across palette
+2026-12-21T23:00:06Z WARN Optional Kotlin grammar extension not detected: fwcd.kotlin
+2026-12-21T23:00:07Z WARN Plaintext files remain unstyled by VS Code design
+2026-12-21T23:00:08Z ERROR Contrast threshold check failed for synthetic sample token=demo-low
+2026-12-21T23:00:09Z ERROR Expected ratio >= 4.50 actual=3.10 severity=HIGH
+2026-12-21T23:00:10Z INFO Retried verification against fallback neutral=#9a9a9a
+2026-12-21T23:00:11Z INFO Fallback contrast verified ratio=7.40 status=PASS
+2026-12-21T23:00:12Z VERBOSE Serialized theme deterministically bytes=14208
+2026-12-21T23:00:13Z VERBOSE Verified zero drift against themes/ output
+2026-12-21T23:00:14Z VERBOSE Excluded demo/ directory from vsix archive
+2026-12-21T23:00:15Z INFO Finished deterministic export status=OK durationMs=18

@@ -6,12 +6,7 @@ using System;
 
 namespace ZedCarbon.Metrics
 {
-    public enum ContrastLevel
-    {
-        Fail,
-        AA,
-        AAA
-    }
+    public enum ContrastLevel { Fail, AA, AAA }
 
     public interface IContrastEvaluator
     {
@@ -23,8 +18,8 @@ namespace ZedCarbon.Metrics
     {
         private readonly double _threshold;
         public event EventHandler<ContrastLevel>? Evaluated;
-
         public string Name { get; init; } = "Zed Carbon";
+        public int SampleCount { get; set; }
 
         public PaletteAuditor(double threshold) => _threshold = threshold;
 

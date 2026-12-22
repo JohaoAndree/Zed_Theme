@@ -8,6 +8,7 @@ import (
 
 type ContrastMetric struct {
 	TokenName string
+	Index     int
 	Ratio     float64
 	PassesAA  bool
 }
