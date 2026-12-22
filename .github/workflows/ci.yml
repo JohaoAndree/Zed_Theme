@@ -1,9 +1,8 @@
-# Template-Version: 2.4.0
+# Template-Version: 2.5.0
 # Pipeline DevSecOps en dos anillos:
 # - Anillo 1 (job "verify"): ejecuta scripts/verify.ps1 (Secretos, Lint, Tipos, Pruebas, SAST, SCA).
-#   Mientras el repositorio no tenga archivos de codigo/pruebas (scaffold inicial, Fase 2-3 y ADR-001)
-#   o cuando un PR/push modifique solo documentacion (docs/**, README.md), ejecuta verify.ps1 -DocsOnly.
-# - Anillo 2 (job opcional "dast"): seguridad dinamica (OWASP ZAP / Schemathesis) contra entorno efimero.
+#   En bootstrap (sin archivos de codigo/pruebas) o cambios exclusivamente documentales ejecuta -DocsOnly.
+# - Anillo 2 (job opcional "dast"): seguridad dinamica contra entorno efimero (agregar a required_status_checks al habilitar).
 name: ci
 
 on:
@@ -16,19 +15,20 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
     name: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Detectar alcance del cambio
         id: scope
@@ -38,14 +38,14 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          $bootstrapPattern = '^(\.gitattributes$|\.gitignore$|\.github/|AGENTS\.md$|README\.md$|docs/|scripts/verify\.ps1$)'
-          $docsPattern = '^(docs/|README\.md$)'
+          $bootstrapPattern = '^(\.gitattributes$|\.gitignore$|\.gitleaks\.toml$|\.editorconfig$|\.vscode/|\.github/|AGENTS\.md$|README\.md$|LICENSE[^/]*$|CITATION\.cff$|docs/|scripts/verify\.ps1$)'
+          $docsPattern = '^(docs/(adrs|architecture|walkthroughs|reviews)/[^/]+\.md$|README\.md$)'
 
           $trackedFiles = @(git ls-files)
           $repoCodeFiles = @($trackedFiles | Where-Object { $_ -notmatch $bootstrapPattern })
 
           if ($repoCodeFiles.Count -eq 0) {
-            Write-Host 'Modo bootstrap (aun no existen archivos de codigo/pruebas en el repositorio) -> -DocsOnly'
+            Write-Host 'Modo bootstrap (aun no existen archivos de codigo/pruebas) -> -DocsOnly'
             $docsOnly = $true
           } elseif ($env:EVENT_NAME -eq 'pull_request') {
             $changed = @(git diff --name-only "origin/$env:BASE_REF...HEAD")
@@ -62,15 +62,117 @@ jobs:
           Write-Host "docs_only=$docsOnly"
           "docs_only=$($docsOnly.ToString().ToLower())" >> $env:GITHUB_OUTPUT
 
-      - name: Instalar gitleaks (escaneo de secretos)
+      - name: Verificar integridad de compuertas (AST)
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          DOCS_ONLY: ${{ steps.scope.outputs.docs_only }}
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
-            | sudo tar -xz -C /usr/local/bin gitleaks
+          $gateFiles = @('scripts/verify.ps1', '.github/workflows', '.gitleaks.toml')
+          $changedGates = @(git diff --name-only "origin/$env:BASE_REF...HEAD" -- @gateFiles)
+          if ($changedGates.Count -gt 0) {
+            Write-Host '::warning::Este PR modifica scripts/verify.ps1, .github/workflows/ o .gitleaks.toml. Revisa el diff de compuertas antes de fusionar.'
+            '### Diff de compuertas modificado' >> $env:GITHUB_STEP_SUMMARY
+            '```diff' >> $env:GITHUB_STEP_SUMMARY
+            git diff "origin/$env:BASE_REF...HEAD" -- @gateFiles >> $env:GITHUB_STEP_SUMMARY
+            '```' >> $env:GITHUB_STEP_SUMMARY
+          }
+
+          if (Test-Path '.gitleaks.toml') {
+            $gitleaksCfg = Get-Content -Raw -Path '.gitleaks.toml'
+            if ($gitleaksCfg -notmatch '(?m)^\s*\[extend\]' -or $gitleaksCfg -notmatch '(?m)^\s*useDefault\s*=\s*true\b') {
+              throw "Integridad violada: .gitleaks.toml debe declarar '[extend]' con 'useDefault = true'."
+            }
+          }
+
+          $tokens = $null
+          $errors = $null
+          $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'scripts/verify.ps1').Path, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+            throw "Integridad violada: $($errors.Count) errores de sintaxis en scripts/verify.ps1."
+          }
+
+          $invokeDefs = @($ast.FindAll({
+            param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Invoke-Step'
+          }, $true))
+          if ($invokeDefs.Count -ne 1 -or
+              $invokeDefs[0].Body.FindAll({ param($n) $n -is [System.Management.Automation.Language.ThrowStatementAst] }, $true).Count -eq 0 -or
+              $invokeDefs[0].Body.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.InvocationOperator -eq 'Ampersand' }, $true).Count -eq 0) {
+            throw "Integridad violada: Invoke-Step debe definirse una sola vez, invocar '& `$Command' y lanzar throw ante fallos."
+          }
+
+          if ($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.TrapStatementAst] }, $true).Count -gt 0) {
+            throw "Integridad violada: 'trap' prohibido en scripts/verify.ps1."
+          }
+
+          foreach ($jump in $ast.FindAll({
+            param($n) $n -is [System.Management.Automation.Language.BreakStatementAst] -or $n -is [System.Management.Automation.Language.ContinueStatementAst]
+          }, $true)) {
+            $p = $jump.Parent
+            $inLoop = $false
+            while ($null -ne $p -and $p -ne $ast) {
+              if ($p -is [System.Management.Automation.Language.LoopStatementAst] -or $p -is [System.Management.Automation.Language.SwitchStatementAst]) {
+                $inLoop = $true; break
+              }
+              if ($p -is [System.Management.Automation.Language.ScriptBlockAst]) { break }
+              $p = $p.Parent
+            }
+            if (-not $inLoop) {
+              throw "Integridad violada: break/continue fuera de bucle en scripts/verify.ps1."
+            }
+          }
+
+          foreach ($ex in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.ExitStatementAst] }, $true)) {
+            $ifAnc = $ex.Parent
+            while ($null -ne $ifAnc -and $ifAnc -isnot [System.Management.Automation.Language.IfStatementAst]) { $ifAnc = $ifAnc.Parent }
+            $cond = if ($ifAnc -and $ifAnc.Clauses.Count -eq 1 -and $null -eq $ifAnc.ElseClause) { $ifAnc.Clauses[0].Item1.Extent.Text.Trim() } else { '' }
+            if ($cond -ne '$DocsOnly') {
+              throw "Integridad violada: 'exit' solo se permite dentro de 'if (`$DocsOnly)'."
+            }
+          }
+
+          foreach ($ret in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.ReturnStatementAst] }, $true)) {
+            $sb = $ret.Parent
+            while ($null -ne $sb -and $sb -isnot [System.Management.Automation.Language.ScriptBlockAst]) { $sb = $sb.Parent }
+            if ($sb -eq $ast) {
+              throw "Integridad violada: 'return' prohibido en el ambito raiz de scripts/verify.ps1."
+            }
+          }
+
+          $required = if ($env:DOCS_ONLY -eq 'true') { @('Secretos') } else { @('Secretos', 'Pruebas') }
+          $foundSteps = [System.Collections.Generic.HashSet[string]]::new()
+          foreach ($stmt in $ast.EndBlock.Statements) {
+            if ($stmt -is [System.Management.Automation.Language.PipelineAst] -and $stmt.PipelineElements.Count -ge 1) {
+              $cmd = $stmt.PipelineElements[0] -as [System.Management.Automation.Language.CommandAst]
+              if ($cmd -and $cmd.GetCommandName() -eq 'Invoke-Step' -and $cmd.CommandElements.Count -ge 3) {
+                $nameAst = $cmd.CommandElements[1] -as [System.Management.Automation.Language.StringConstantExpressionAst]
+                $sbAst = $cmd.CommandElements[2] -as [System.Management.Automation.Language.ScriptBlockExpressionAst]
+                if ($nameAst -and $sbAst -and $sbAst.ScriptBlock.EndBlock.Statements.Count -gt 0) {
+                  [void]$foundSteps.Add($nameAst.Value)
+                }
+              }
+            }
+          }
+
+          foreach ($req in $required) {
+            if (-not $foundSteps.Contains($req)) {
+              throw "Integridad violada: falta Invoke-Step '$req' activo con cuerpo no vacio en scripts/verify.ps1."
+            }
+          }
+
+      - name: Instalar gitleaks (escaneo de secretos verificado por SHA-256)
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          sudo tar -xz -C /usr/local/bin -f /tmp/gitleaks.tar.gz gitleaks
+          rm -f /tmp/gitleaks.tar.gz
           gitleaks version
 
       - name: Preparar Node.js
         if: steps.scope.outputs.docs_only != 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -81,8 +183,10 @@ jobs:
 
       - name: Verificacion (Anillo 1 - Estatico y Funcional)
         shell: pwsh
+        env:
+          DOCS_ONLY: ${{ steps.scope.outputs.docs_only }}
         run: |
-          if ('${{ steps.scope.outputs.docs_only }}' -eq 'true') {
+          if ($env:DOCS_ONLY -eq 'true') {
             ./scripts/verify.ps1 -DocsOnly
           } else {
             ./scripts/verify.ps1
@@ -96,14 +200,29 @@ jobs:
   #   name: dast
   #   needs: verify
   #   if: needs.verify.outputs.docs_only != 'true'
-  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     contents: read
+  #   runs-on: ubuntu-26.04
   #   timeout-minutes: 15
   #   steps:
-  #     - uses: actions/checkout@v7
+  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  #       with:
+  #         persist-credentials: false
   #     - name: Levantar servicio efimero
   #       run: |
   #         # Ej. docker compose -f docker-compose.ci.yml up -d --wait
   #     - name: Ejecutar DAST / Fuzzing contra contrato OpenAPI o endpoint
   #       run: |
-  #         # Ej. schemathesis run http://localhost:8000/openapi.json --checks all
+  #         # Ej. schemathesis run http://localhost:8000/openapi.json --checks all --junit-xml=dast-report.xml
   #         # o zaproxy/action-api-scan contra el esquema OpenAPI
+  #     - name: Publicar reporte DAST (opcional)
+  #       if: always()
+  #       uses: actions/upload-artifact@<sha40> # fijar SHA en Fase 3
+  #       with:
+  #         name: dast-report
+  #         path: dast-report.xml
+  #         if-no-files-found: ignore
+  #     - name: Apagar entorno efimero
+  #       if: always()
+  #       run: |
+  #         # Ej. docker compose -f docker-compose.ci.yml down -v
