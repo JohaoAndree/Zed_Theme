@@ -1,6 +1,6 @@
 # ADR-008: Preparación final para publicación en VS Code Marketplace
 
-- Estado: Accepted (aprobado el 22-12-2026)
+- Estado: Implemented (23-12-2026)
 - Etapa: E1
 - Riesgo: Medio
 - Depende de: ADR-007
