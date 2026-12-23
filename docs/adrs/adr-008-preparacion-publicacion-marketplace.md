@@ -222,10 +222,20 @@ Se adopta la **Alternativa 1**: preparar el lanzamiento `1.0.0` en dos entregas 
 #### Entrega `p2` — Rama `feat/adr-008-p2/preparacion-publicacion-marketplace`
 
 4. **Paso 4 — Integración de las 4 capturas en `README.md` y verificación final del `.vsix` para Marketplace:**
-   - Crear / modificar: `README.md`, `tests/vsix-packaging.test.ts` (y los 4 PNG `images/screenshots/01..04-*.png` aportados por el Responsable si se commitean al inicio de la rama `p2`)
-   - Referencia (solo lectura): `demo/GUIA-CAPTURAS.md`, `images/screenshots/01-workbench-hero.png`, `images/screenshots/02-interaction-temperature.png`, `images/screenshots/03-diff-and-terminal.png`, `images/screenshots/04-multilanguage-and-palette.png`, `.vscodeignore`, `package.json`
+   - Crear / modificar: `README.md`, `.vscodeignore`, `tests/vsix-packaging.test.ts` (y los 4 PNG `images/screenshots/01..04-*.png` aportados por el Responsable al inicio de la rama `p2`)
+   - Referencia (solo lectura): `demo/GUIA-CAPTURAS.md`, `images/screenshots/01-workbench-hero.png`, `images/screenshots/02-interaction-temperature.png`, `images/screenshots/03-diff-and-terminal.png`, `images/screenshots/04-multilanguage-and-palette.png`, `package.json`
    - Cambios / Contratos mínimos:
      - Verificar previamente la presencia de los 4 archivos PNG reales en `images/screenshots/`; si falta alguno, detenerse y reportar `Bloqueo` (prohibido generar capturas falsas o placeholders).
+     - En `.vscodeignore` *(E-1)*: eliminar `!themes/` y `!images/` para evitar la expansión implícita `!dir/` → `!dir/**` de `@vscode/vsce` (que forzaba la inclusión de `images/screenshots/01..04-*.png` en el `.vsix` y dejaba el mismo riesgo latente en `themes/`), conservando exactamente las 7 líneas *deny-by-default* + lista blanca de los 6 archivos autorizados:
+       ```gitignore
+       **
+       !package.json
+       !README.md
+       !CHANGELOG.md
+       !LICENSE
+       !themes/zed-carbon-color-theme.json
+       !images/icon.png
+       ```
      - En `README.md`: insertar la sección `## Preview` inmediatamente debajo del párrafo inicial de apertura (antes de `## Highlights`) con las 4 capturas en orden:
        1. `![Zed Carbon Theme workbench with true carbon surfaces and sunset-yellow active focus](images/screenshots/01-workbench-hero.png)` + pie de foto conciso (1 línea `<= 18` palabras).
        2. `![Temperature-separated selection in ice cyan and search matches in warm sunset yellow](images/screenshots/02-interaction-temperature.png)` + pie de foto conciso.
@@ -233,16 +243,16 @@ Se adopta la **Alternativa 1**: preparar el lanzamiento `1.0.0` en dos entregas 
        4. `![Multi-language syntax highlighting and elevated command palette](images/screenshots/04-multilanguage-and-palette.png)` + pie de foto conciso.
        - Mantener la concisión global de `README.md` (`<= 115` líneas), usando rutas relativas limpias (sin URLs hardcodeadas) para que funcionen en GitHub y sean reescritas automáticamente a HTTPS por `@vscode/vsce`.
      - En `tests/vsix-packaging.test.ts`:
+       - *(E-1)* Actualizar `EXPECTED_VSCODEIGNORE_LINES` a las 7 líneas exactas (sin `!themes/` ni `!images/`) y actualizar `adr-008:CA-3` reemplazando las aserciones negativas propias de `p1` (`not.toContain('## Preview')` y `not.toContain('images/screenshots/')`) por la verificación positiva de `## Preview` y las 4 rutas `EXPECTED_SCREENSHOT_PATHS`.
        - Implementar un lector auxiliar puro acotado `readZipEntryUtf8(zipBytes: Buffer, targetEntryPath: string): string` (soportando compresión Store `0` y Deflate `8` vía `node:zlib.inflateRawSync`, `<= 40` líneas) reutilizando los desplazamientos del directorio central ZIP ya existentes.
        - Añadir prueba `adr-008:CA-6`:
          - Verifica que los 4 archivos `images/screenshots/01..04-*.png` existen, tienen firma PNG válida (`89 50 4e 47 0d 0a 1a 0a`), dimensiones `IHDR` mínimas (`width >= 800`, `height >= 450`) y tamaño `<= 2_097_152` bytes (2 MB) cada uno.
          - Verifica que `README.md` contiene `## Preview` y referencia las 4 rutas relativas exactas.
          - Verifica que el `.vsix` real empaquetado contiene exactamente los 6 archivos permitidos (excluyendo `images/screenshots/`), y que `extension/readme.md` dentro del `.vsix` contiene las 4 URLs reescritas a `https://github.com/JohaoAndree/Zed_Theme/raw/HEAD/images/screenshots/...` sin rutas relativas rotas.
-   - Unidades de commit esperadas:
-     1. `docs(adr-008): integrar las cuatro capturas reales en readme` (`README.md`)
-     2. `test(adr-008): validar capturas png y reescritura https en vsix` (`tests/vsix-packaging.test.ts`)
-     3. `docs(adr-008): registrar avance del paso 4` (sección 10 de este ADR)
-   - Cubre: `CA-6`, `CA-SEC-1`, `CA-SEC-2`
+   - Unidades de commit esperadas *(E-1)*:
+     1. `feat(adr-008): integrar capturas en readme y corregir .vscodeignore` (`README.md`, `.vscodeignore`, `tests/vsix-packaging.test.ts`)
+     2. `docs(adr-008): registrar avance del paso 4` (sección 10 de este ADR)
+   - Cubre: `CA-2`, `CA-3`, `CA-6`, `CA-SEC-1`, `CA-SEC-2`
    - Verificación del paso: `npx vitest run tests/vsix-packaging.test.ts` y `pwsh scripts/verify.ps1`
 
 ### 9. Criterios de aceptación
@@ -282,4 +292,4 @@ Se adopta la **Alternativa 1**: preparar el lanzamiento `1.0.0` en dos entregas 
 ### 11. Enmiendas
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
 |---|---|---|---|---|---|---|
-| — | — | — | — | Sin enmiendas registradas | — | — |
+| E-1 | 23-12-2026 | Mayor | §8 (Paso 4) | Eliminar `!images/` y `!themes/` en `.vscodeignore` (evita expansion `!dir/**` de `@vscode/vsce` que filtraba `images/screenshots/*.png` al `.vsix` y previene fuga latente en `themes/`), actualizar `EXPECTED_VSCODEIGNORE_LINES` y aserciones `p2` de `adr-008:CA-3` en `tests/vsix-packaging.test.ts`, y agrupar `README.md` + `.vscodeignore` + `tests/vsix-packaging.test.ts` en un commit atomico en verde | Arquitectura / Gemini 4 Neon | Aprobada |
