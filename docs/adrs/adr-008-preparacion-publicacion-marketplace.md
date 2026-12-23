@@ -275,6 +275,7 @@ Se adopta la **Alternativa 1**: preparar el lanzamiento `1.0.0` en dos entregas 
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
 | 2026-12-22 | 1 | `feat(adr-008): agregar generador determinista de icono png` (`5322081`), `test(adr-008): validar generacion determinista y seguridad del icono` (`0f8f2e2`) | `src/theme/extension-icon.ts`, `src/cli/build-icon.ts`, `package.json`, `images/icon.png`, `tests/extension-icon.test.ts` | Renderizador puro 256x256 RGB desde `SemanticPalette` con supersampling 2x2, codificador PNG determinista con `node:zlib` y validacion anti-traversal, integrado en `scripts.build` | `pwsh scripts/verify.ps1` en verde (`49/49` tests, `gitleaks` limpio, cero deriva en `themes/` e `images/icon.png`) |
+| 2026-12-22 | 2 | `docs(adr-008): redactar readme y changelog finales para marketplace` (`12f558a`), `chore(adr-008): actualizar manifiesto 1.0.0, .vscodeignore y tests` (`6d4f218`) | `README.md`, `CHANGELOG.md`, `package.json`, `.vscodeignore`, `tests/vsix-packaging.test.ts` | Manifiesto release `1.0.0` con `icon`, `galleryBanner` `#0a0a0a`, metadatos Marketplace y `keywords`; `.vscodeignore` whitelist de 6 archivos; `README.md` y `CHANGELOG.md` actualizados; pruebas `CA-2`, `CA-3`, `CA-SEC-1/2/4` | `npx vsce ls --no-dependencies` (6 archivos) y `pwsh scripts/verify.ps1` en verde (`50/50` tests, `gitleaks` limpio, cero deriva) |
 
 ### 11. Enmiendas
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
