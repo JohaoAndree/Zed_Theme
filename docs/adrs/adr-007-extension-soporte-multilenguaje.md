@@ -1,6 +1,6 @@
 # ADR-007: Extensión de soporte multilenguaje
 
-- Estado: Accepted (aprobado el 21-12-2026)
+- Estado: Implemented (22-12-2026)
 - Etapa: E1
 - Riesgo: Bajo
 - Depende de: ADR-006
