@@ -37,7 +37,7 @@
     ]
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node dist/cli/build-theme.js",
+    "build": "tsc -p tsconfig.build.json && node dist/cli/build-theme.js && node dist/cli/build-icon.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
