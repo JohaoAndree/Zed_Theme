@@ -6,6 +6,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { crc32, inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
   encodePngRgb,
@@ -30,6 +31,36 @@ const PNG_IHDR_LENGTH = 13;
 const PNG_BIT_DEPTH_8 = 8;
 const PNG_COLOR_TYPE_RGB = 2;
 const RGB_CHANNELS = 3;
+const PNG_CHUNK_TYPE_OFFSET = 4;
+const PNG_CHUNK_PAYLOAD_OFFSET = 8;
+const PNG_CHUNK_OVERHEAD = 12;
+
+interface PngChunk {
+  readonly chunkType: string;
+  readonly payload: Buffer;
+  readonly storedCrc: number;
+  readonly expectedCrc: number;
+}
+
+/** Recorre los chunks PNG y contrasta su CRC con la implementacion independiente de node:zlib. */
+function readPngChunks(pngBytes: Buffer): PngChunk[] {
+  const chunks: PngChunk[] = [];
+  let cursor = PNG_SIGNATURE.length;
+  while (cursor < pngBytes.length) {
+    const payloadLength = pngBytes.readUInt32BE(cursor);
+    const typeStart = cursor + PNG_CHUNK_TYPE_OFFSET;
+    const payloadStart = cursor + PNG_CHUNK_PAYLOAD_OFFSET;
+    const payloadEnd = payloadStart + payloadLength;
+    chunks.push({
+      chunkType: pngBytes.toString('ascii', typeStart, payloadStart),
+      payload: pngBytes.subarray(payloadStart, payloadEnd),
+      storedCrc: pngBytes.readUInt32BE(payloadEnd),
+      expectedCrc: crc32(pngBytes.subarray(typeStart, payloadEnd)),
+    });
+    cursor += PNG_CHUNK_OVERHEAD + payloadLength;
+  }
+  return chunks;
+}
 
 function toRgbTripletKey(color: HexColor): string {
   const red = Number.parseInt(color.slice(1, 3), 16);
@@ -93,6 +124,40 @@ describe('Generador determinista del icono PNG de la extension', () => {
     const committedIconPath = path.join(REPO_ROOT, ICON_OUTPUT_RELATIVE_PATH);
     expect(existsSync(committedIconPath)).toBe(true);
     expect(readFileSync(committedIconPath).equals(firstPng)).toBe(true);
+  });
+
+  it('adr-008:CA-1: images/icon.png contiene solo IHDR, IDAT e IEND con CRC valido y decodifica al raster original', () => {
+    const raster = renderExtensionIcon(BASE_SEMANTIC_PALETTE);
+    const chunks = readPngChunks(readFileSync(path.join(REPO_ROOT, ICON_OUTPUT_RELATIVE_PATH)));
+
+    expect(chunks.map((chunk) => chunk.chunkType)).toEqual(['IHDR', 'IDAT', 'IEND']);
+    for (const chunk of chunks) {
+      expect(chunk.storedCrc, `CRC invalido en ${chunk.chunkType}`).toBe(chunk.expectedCrc);
+    }
+
+    const scanlines = inflateSync(chunks[1]?.payload ?? Buffer.alloc(0));
+    const rowByteLength = raster.width * RGB_CHANNELS;
+    const stride = rowByteLength + 1;
+    expect(scanlines.length).toBe(raster.height * stride);
+    for (let row = 0; row < raster.height; row += 1) {
+      const rowStart = row * stride;
+      const expectedRow = raster.pixels.subarray(row * rowByteLength, (row + 1) * rowByteLength);
+      expect(scanlines[rowStart]).toBe(0);
+      expect(scanlines.subarray(rowStart + 1, rowStart + stride).equals(expectedRow)).toBe(true);
+    }
+  });
+
+  it('adr-008:CA-1: encodePngRgb rechaza dimensiones no positivas y longitudes de pixeles incoherentes', () => {
+    const invalidRasters: readonly IconRaster[] = [
+      { width: 0, height: 1, pixels: new Uint8Array(0) },
+      { width: 1, height: -1, pixels: new Uint8Array(RGB_CHANNELS) },
+      { width: 1.5, height: 2, pixels: new Uint8Array(RGB_CHANNELS * RGB_CHANNELS) },
+      { width: 1, height: 1, pixels: new Uint8Array(RGB_CHANNELS + 1) },
+    ];
+
+    for (const invalidRaster of invalidRasters) {
+      expect(() => encodePngRgb(invalidRaster)).toThrow(/raster|pixeles/);
+    }
   });
 
   it('adr-008:CA-SEC-3: writeExtensionIconFile rechaza rutas invalidas, traversal y extensiones no png sin escribir en disco', () => {

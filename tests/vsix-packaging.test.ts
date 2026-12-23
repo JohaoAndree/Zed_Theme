@@ -39,6 +39,18 @@ const EXPECTED_PACKAGE_FILES = [
   THEME_OUTPUT_RELATIVE_PATH,
 ].sort();
 
+const EXPECTED_VSCODEIGNORE_LINES = [
+  '**',
+  '!package.json',
+  '!README.md',
+  '!CHANGELOG.md',
+  '!LICENSE',
+  '!themes/',
+  `!${THEME_OUTPUT_RELATIVE_PATH}`,
+  '!images/',
+  `!${ICON_OUTPUT_RELATIVE_PATH}`,
+];
+
 const EXPECTED_VSIX_EXTENSION_ENTRIES = [
   'extension/LICENSE.txt',
   'extension/changelog.md',
@@ -347,6 +359,22 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     },
     VSIX_PACKAGING_TIMEOUT_MS,
   );
+
+  it('adr-008:CA-2: .vscodeignore contiene exactamente deny-by-default y la lista blanca autorizada', () => {
+    const vscodeignore = readFileSync(path.join(REPO_ROOT, '.vscodeignore'), 'utf8');
+
+    expect(vscodeignore.trimEnd().split('\n')).toEqual(EXPECTED_VSCODEIGNORE_LINES);
+  });
+
+  it('adr-008:CA-4: publicacion-marketplace.md lista exactamente los topics de GitHub autorizados', () => {
+    const publishingGuide = readFileSync(
+      path.join(REPO_ROOT, 'docs', 'guides', 'publicacion-marketplace.md'),
+      'utf8',
+    );
+    const expectedTopicsLine = EXPECTED_GITHUB_TOPICS.map((topic) => `\`${topic}\``).join(', ');
+
+    expect(publishingGuide.split('\n').map((line) => line.trim())).toContain(expectedTopicsLine);
+  });
 
   it('adr-008:CA-3: README.md y CHANGELOG.md cumplen el contrato editorial para lanzamiento 1.0.0', () => {
     const readme = readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
