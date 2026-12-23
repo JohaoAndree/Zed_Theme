@@ -280,6 +280,31 @@ function listZipEntryPaths(zipBytes: Buffer): string[] {
   return entryPaths;
 }
 
+/** Extrae y decodifica en UTF-8 los bytes de la entrada ZIP apuntada por su encabezado central. */
+function extractZipEntryUtf8(zipBytes: Buffer, centralDirHeaderOffset: number): string {
+  const compressionMethod = zipBytes.readUInt16LE(
+    centralDirHeaderOffset + ZIP_CD_COMPRESSION_METHOD_OFFSET,
+  );
+  const compressedSize = zipBytes.readUInt32LE(
+    centralDirHeaderOffset + ZIP_CD_COMPRESSED_SIZE_OFFSET,
+  );
+  const localHeaderOffset = zipBytes.readUInt32LE(
+    centralDirHeaderOffset + ZIP_CD_LOCAL_HEADER_OFFSET_OFFSET,
+  );
+  const localNameLength = zipBytes.readUInt16LE(localHeaderOffset + ZIP_LOCAL_NAME_LENGTH_OFFSET);
+  const localExtraLength = zipBytes.readUInt16LE(localHeaderOffset + ZIP_LOCAL_EXTRA_LENGTH_OFFSET);
+  const dataStart = localHeaderOffset + ZIP_LOCAL_HEADER_FIXED_SIZE + localNameLength + localExtraLength;
+  const compressedSlice = zipBytes.subarray(dataStart, dataStart + compressedSize);
+
+  if (compressionMethod === ZIP_COMPRESSION_STORE) {
+    return compressedSlice.toString('utf8');
+  }
+  if (compressionMethod === ZIP_COMPRESSION_DEFLATE) {
+    return inflateRawSync(compressedSlice).toString('utf8');
+  }
+  throw new Error(`Metodo de compresion ZIP no soportado: ${compressionMethod}`);
+}
+
 /** Lee el contenido UTF-8 de una entrada especifica del ZIP soportando Store (0) y Deflate (8). */
 function readZipEntryUtf8(zipBytes: Buffer, targetEntryPath: string): string {
   const eocdOffset = findZipEocdOffset(zipBytes);
@@ -301,21 +326,7 @@ function readZipEntryUtf8(zipBytes: Buffer, targetEntryPath: string): string {
     const entryName = zipBytes.toString('utf8', nameStart, nameStart + nameLength).replace(/\\/g, '/');
 
     if (entryName === targetEntryPath) {
-      const compressionMethod = zipBytes.readUInt16LE(cursor + ZIP_CD_COMPRESSION_METHOD_OFFSET);
-      const compressedSize = zipBytes.readUInt32LE(cursor + ZIP_CD_COMPRESSED_SIZE_OFFSET);
-      const localHeaderOffset = zipBytes.readUInt32LE(cursor + ZIP_CD_LOCAL_HEADER_OFFSET_OFFSET);
-      const localNameLength = zipBytes.readUInt16LE(localHeaderOffset + ZIP_LOCAL_NAME_LENGTH_OFFSET);
-      const localExtraLength = zipBytes.readUInt16LE(localHeaderOffset + ZIP_LOCAL_EXTRA_LENGTH_OFFSET);
-      const dataStart = localHeaderOffset + ZIP_LOCAL_HEADER_FIXED_SIZE + localNameLength + localExtraLength;
-      const compressedSlice = zipBytes.subarray(dataStart, dataStart + compressedSize);
-
-      if (compressionMethod === ZIP_COMPRESSION_STORE) {
-        return compressedSlice.toString('utf8');
-      }
-      if (compressionMethod === ZIP_COMPRESSION_DEFLATE) {
-        return inflateRawSync(compressedSlice).toString('utf8');
-      }
-      throw new Error(`Metodo de compresion ZIP no soportado: ${compressionMethod}`);
+      return extractZipEntryUtf8(zipBytes, cursor);
     }
 
     cursor = nameStart + nameLength + extraLength + commentLength;
