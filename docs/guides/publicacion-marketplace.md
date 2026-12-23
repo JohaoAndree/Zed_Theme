@@ -22,9 +22,10 @@ Actualiza manualmente la seccion **About** del repositorio `JohaoAndree/Zed_Them
 1. Crea una organizacion en **Azure DevOps** si aun no dispones de una.
 2. Registra el publisher **`JohaoAndree`** en el Visual Studio Marketplace Management Portal (debe coincidir exactamente con `package.json`).
 3. Emite un **Personal Access Token (PAT)** en Azure DevOps con:
-   - Organizacion: **All accessible organizations** (o la organizacion vinculada).
+   - Organizacion: **All accessible organizations** (elegir una organizacion concreta provoca errores 401/403 al publicar segun *Publishing Extensions*).
    - Alcance minimo exclusivo: **`Marketplace -> Manage`**.
    - Expiracion corta recomendada (por ejemplo, 30 dias).
+   - **Aviso de vigencia:** segun la documentacion oficial de VS Code (*Publishing Extensions*), los PAT globales de Azure DevOps se retiran el **27-01-2027** y ya no se recomiendan. Publica `1.0.0` antes de esa fecha o solicita una enmienda del ADR para usar otro metodo (OIDC, Entra ID o subida manual del `.vsix`).
 4. **Higiene de secretos:** nunca guardes el PAT en archivos del repositorio, `.env`, scripts, workflows ni commits. Introducelo solo de forma interactiva con `npx vsce login JohaoAndree` o mediante una variable de entorno efimera de tu terminal local.
 
 ## 3. Verificacion previa a publicar (en `main` tras fusionar `p2`)
