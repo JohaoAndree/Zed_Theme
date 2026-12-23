@@ -50,6 +50,7 @@ const EXPECTED_VSIX_EXTENSION_ENTRIES = [
 
 const EXPECTED_DEMO_FILES = [
   'CHECKLIST-VISUAL.md',
+  'GUIA-CAPTURAS.md',
   'c-sample.c',
   'cpp-sample.cpp',
   'csharp-sample.cs',
@@ -113,6 +114,26 @@ const HEX_COLOR_GLOBAL_PATTERN = /#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?/g;
 const MAX_DESCRIPTION_LENGTH = 160;
 const MAX_KEYWORD_COUNT = 30;
 const OBSOLETE_DOC_TERMS = ['sky-blue', 'amber/orange', 'ADR-00'];
+
+const EXPECTED_SCREENSHOT_PATHS = [
+  'images/screenshots/01-workbench-hero.png',
+  'images/screenshots/02-interaction-temperature.png',
+  'images/screenshots/03-diff-and-terminal.png',
+  'images/screenshots/04-multilanguage-and-palette.png',
+];
+
+const EXPECTED_GITHUB_ABOUT =
+  'True carbon dark theme for VS Code with sunset-yellow accents, WCAG 2.1 contrast, rapid active-element focus, and vivid colors for a sharper UI and UX.';
+
+const EXPECTED_GITHUB_TOPICS = [
+  'vscode-theme',
+  'dark-theme',
+  'color-theme',
+  'carbon',
+  'wcag',
+  'visual-studio-code',
+  'zed',
+];
 
 interface PackageManifest {
   readonly name?: string;
@@ -363,10 +384,10 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     expect(hostConfig?.args).toContain('${workspaceFolder}/demo');
   });
 
-  it('adr-007:CA-5: demo/ contiene los 24 archivos de muestra y CHECKLIST-VISUAL.md documenta inspeccion multilenguaje', () => {
+  it('adr-007:CA-5: demo/ contiene los 24 archivos de muestra, GUIA-CAPTURAS.md y CHECKLIST-VISUAL.md', () => {
     const demoDir = path.join(REPO_ROOT, 'demo');
     expect(existsSync(demoDir)).toBe(true);
-    expect(EXPECTED_DEMO_FILES).toHaveLength(24);
+    expect(EXPECTED_DEMO_FILES).toHaveLength(25);
 
     for (const fileName of EXPECTED_DEMO_FILES) {
       const filePath = path.join(demoDir, fileName);
@@ -382,6 +403,38 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     const eslintConfigSource = readFileSync(path.join(REPO_ROOT, 'eslint.config.mjs'), 'utf8');
     expect(eslintConfigSource).toContain("'demo/**'");
   });
+
+  it(
+    'adr-008:CA-4: GUIA-CAPTURAS.md y publicacion-marketplace.md cumplen requisitos y quedan fuera del vsix',
+    () => {
+      const captureGuidePath = path.join(REPO_ROOT, 'demo', 'GUIA-CAPTURAS.md');
+      const publishingGuidePath = path.join(REPO_ROOT, 'docs', 'guides', 'publicacion-marketplace.md');
+
+      expect(existsSync(captureGuidePath)).toBe(true);
+      expect(existsSync(publishingGuidePath)).toBe(true);
+
+      const captureGuide = readFileSync(captureGuidePath, 'utf8');
+      for (const screenshotPath of EXPECTED_SCREENSHOT_PATHS) {
+        expect(captureGuide, `Falta ruta de captura: ${screenshotPath}`).toContain(screenshotPath);
+      }
+      expect(captureGuide.toLowerCase()).toContain('desactivar **luz nocturna**');
+
+      const publishingGuide = readFileSync(publishingGuidePath, 'utf8');
+      expect(EXPECTED_GITHUB_ABOUT.length).toBeLessThanOrEqual(MAX_DESCRIPTION_LENGTH);
+      expect(publishingGuide).toContain(EXPECTED_GITHUB_ABOUT);
+      for (const topic of EXPECTED_GITHUB_TOPICS) {
+        expect(publishingGuide, `Falta topic de GitHub: ${topic}`).toContain(topic);
+      }
+      expect(publishingGuide).toContain('Marketplace -> Manage');
+      expect(publishingGuide.toLowerCase()).toContain('publico');
+      expect(publishingGuide).toContain('npx vsce publish --no-dependencies --githubBranch main');
+
+      const packagedFiles = listPackagedFiles();
+      expect(packagedFiles).not.toContain('demo/GUIA-CAPTURAS.md');
+      expect(packagedFiles).not.toContain('docs/guides/publicacion-marketplace.md');
+    },
+    VSIX_PACKAGING_TIMEOUT_MS,
+  );
 
   describe('Empaquetado real de archivo .vsix', () => {
     let vsixSnapshot: PackagedVsixSnapshot;
