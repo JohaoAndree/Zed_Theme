@@ -7,6 +7,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ICON_OUTPUT_RELATIVE_PATH } from '../src/cli/build-icon.js';
 import { THEME_OUTPUT_RELATIVE_PATH } from '../src/cli/build-theme.js';
@@ -28,6 +29,21 @@ const ZIP_EOCD_CD_OFFSET_OFFSET = 16;
 const ZIP_CD_NAME_LENGTH_OFFSET = 28;
 const ZIP_CD_EXTRA_LENGTH_OFFSET = 30;
 const ZIP_CD_COMMENT_LENGTH_OFFSET = 32;
+const ZIP_CD_COMPRESSION_METHOD_OFFSET = 10;
+const ZIP_CD_COMPRESSED_SIZE_OFFSET = 20;
+const ZIP_CD_LOCAL_HEADER_OFFSET_OFFSET = 42;
+const ZIP_LOCAL_HEADER_FIXED_SIZE = 30;
+const ZIP_LOCAL_NAME_LENGTH_OFFSET = 26;
+const ZIP_LOCAL_EXTRA_LENGTH_OFFSET = 28;
+const ZIP_COMPRESSION_STORE = 0;
+const ZIP_COMPRESSION_DEFLATE = 8;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const PNG_IHDR_WIDTH_OFFSET = 16;
+const PNG_IHDR_HEIGHT_OFFSET = 20;
+const MIN_SCREENSHOT_WIDTH_PX = 800;
+const MIN_SCREENSHOT_HEIGHT_PX = 450;
+const MAX_SCREENSHOT_BYTES = 2_097_152;
+const MARKETPLACE_RAW_BASE_URL = 'https://github.com/JohaoAndree/Zed_Theme/raw/HEAD/';
 const VSIX_PACKAGING_TIMEOUT_MS = 30_000;
 
 const EXPECTED_PACKAGE_FILES = [
@@ -45,9 +61,7 @@ const EXPECTED_VSCODEIGNORE_LINES = [
   '!README.md',
   '!CHANGELOG.md',
   '!LICENSE',
-  '!themes/',
   `!${THEME_OUTPUT_RELATIVE_PATH}`,
-  '!images/',
   `!${ICON_OUTPUT_RELATIVE_PATH}`,
 ];
 
@@ -195,6 +209,7 @@ interface LaunchConfigFile {
 }
 
 interface PackagedVsixSnapshot {
+  readonly zipBytes: Buffer;
   readonly zipEntries: readonly string[];
   readonly themeBefore: Buffer;
   readonly themeAfter: Buffer;
@@ -265,6 +280,61 @@ function listZipEntryPaths(zipBytes: Buffer): string[] {
   return entryPaths;
 }
 
+/** Extrae y decodifica en UTF-8 los bytes de la entrada ZIP apuntada por su encabezado central. */
+function extractZipEntryUtf8(zipBytes: Buffer, centralDirHeaderOffset: number): string {
+  const compressionMethod = zipBytes.readUInt16LE(
+    centralDirHeaderOffset + ZIP_CD_COMPRESSION_METHOD_OFFSET,
+  );
+  const compressedSize = zipBytes.readUInt32LE(
+    centralDirHeaderOffset + ZIP_CD_COMPRESSED_SIZE_OFFSET,
+  );
+  const localHeaderOffset = zipBytes.readUInt32LE(
+    centralDirHeaderOffset + ZIP_CD_LOCAL_HEADER_OFFSET_OFFSET,
+  );
+  const localNameLength = zipBytes.readUInt16LE(localHeaderOffset + ZIP_LOCAL_NAME_LENGTH_OFFSET);
+  const localExtraLength = zipBytes.readUInt16LE(localHeaderOffset + ZIP_LOCAL_EXTRA_LENGTH_OFFSET);
+  const dataStart = localHeaderOffset + ZIP_LOCAL_HEADER_FIXED_SIZE + localNameLength + localExtraLength;
+  const compressedSlice = zipBytes.subarray(dataStart, dataStart + compressedSize);
+
+  if (compressionMethod === ZIP_COMPRESSION_STORE) {
+    return compressedSlice.toString('utf8');
+  }
+  if (compressionMethod === ZIP_COMPRESSION_DEFLATE) {
+    return inflateRawSync(compressedSlice).toString('utf8');
+  }
+  throw new Error(`Metodo de compresion ZIP no soportado: ${compressionMethod}`);
+}
+
+/** Lee el contenido UTF-8 de una entrada especifica del ZIP soportando Store (0) y Deflate (8). */
+function readZipEntryUtf8(zipBytes: Buffer, targetEntryPath: string): string {
+  const eocdOffset = findZipEocdOffset(zipBytes);
+  const entryCount = zipBytes.readUInt16LE(eocdOffset + ZIP_EOCD_ENTRY_COUNT_OFFSET);
+  let cursor = zipBytes.readUInt32LE(eocdOffset + ZIP_EOCD_CD_OFFSET_OFFSET);
+
+  for (let index = 0; index < entryCount; index += 1) {
+    if (cursor + ZIP_CD_FIXED_HEADER_SIZE > eocdOffset) {
+      throw new Error('Encabezado de directorio central ZIP truncado.');
+    }
+    if (zipBytes.readUInt32LE(cursor) !== ZIP_CD_SIGNATURE) {
+      throw new Error('Firma invalida en entrada del directorio central ZIP.');
+    }
+
+    const nameLength = zipBytes.readUInt16LE(cursor + ZIP_CD_NAME_LENGTH_OFFSET);
+    const extraLength = zipBytes.readUInt16LE(cursor + ZIP_CD_EXTRA_LENGTH_OFFSET);
+    const commentLength = zipBytes.readUInt16LE(cursor + ZIP_CD_COMMENT_LENGTH_OFFSET);
+    const nameStart = cursor + ZIP_CD_FIXED_HEADER_SIZE;
+    const entryName = zipBytes.toString('utf8', nameStart, nameStart + nameLength).replace(/\\/g, '/');
+
+    if (entryName === targetEntryPath) {
+      return extractZipEntryUtf8(zipBytes, cursor);
+    }
+
+    cursor = nameStart + nameLength + extraLength + commentLength;
+  }
+
+  throw new Error(`Entrada no encontrada en el archivo ZIP: ${targetEntryPath}`);
+}
+
 /** Lee y parsea el manifiesto package.json de la raiz del repositorio. */
 function readPackageManifest(): PackageManifest {
   const raw = readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8');
@@ -299,11 +369,12 @@ function buildPackagedVsixSnapshot(): PackagedVsixSnapshot {
       throw new Error(`No se genero el archivo VSIX esperado en: ${vsixPath}`);
     }
 
-    const zipEntries = listZipEntryPaths(readFileSync(vsixPath)).sort();
+    const zipBytes = readFileSync(vsixPath);
+    const zipEntries = listZipEntryPaths(zipBytes).sort();
     const rootVsixFiles = readdirSync(REPO_ROOT).filter((name) => name.endsWith('.vsix'));
     const themeAfter = readFileSync(path.join(REPO_ROOT, THEME_OUTPUT_RELATIVE_PATH));
 
-    return { zipEntries, themeBefore, themeAfter, rootVsixFiles };
+    return { zipBytes, zipEntries, themeBefore, themeAfter, rootVsixFiles };
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }
@@ -385,8 +456,10 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     expect(readme).toContain('50%');
     expect(readme).toContain('Night Light');
     expect(readme).toContain('ext install JohaoAndree.zed-carbon-theme');
-    expect(readme).not.toContain('images/screenshots/');
-    expect(readme).not.toContain('## Preview');
+    expect(readme).toContain('## Preview');
+    for (const screenshotPath of EXPECTED_SCREENSHOT_PATHS) {
+      expect(readme, `Falta captura en README.md: ${screenshotPath}`).toContain(screenshotPath);
+    }
 
     for (const obsoleteTerm of OBSOLETE_DOC_TERMS) {
       expect(readme, `Termino obsoleto en README.md: ${obsoleteTerm}`).not.toContain(obsoleteTerm);
@@ -523,6 +596,50 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
           FORBIDDEN_EXECUTABLE_EXTENSIONS.includes(ext),
           `Extension ejecutable o fuente prohibida en .vsix: ${entryPath}`,
         ).toBe(false);
+      }
+    });
+
+    it('adr-008:CA-6: capturas PNG son validas, README integra Preview y el VSIX reescribe URLs a HTTPS', () => {
+      for (const screenshotPath of EXPECTED_SCREENSHOT_PATHS) {
+        const absolutePath = path.join(REPO_ROOT, screenshotPath);
+        expect(existsSync(absolutePath), `Falta captura PNG: ${screenshotPath}`).toBe(true);
+
+        const pngBytes = readFileSync(absolutePath);
+        expect(pngBytes.length, `Captura excede 2 MB: ${screenshotPath}`).toBeLessThanOrEqual(
+          MAX_SCREENSHOT_BYTES,
+        );
+        expect(
+          pngBytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE),
+          `Firma PNG invalida: ${screenshotPath}`,
+        ).toBe(true);
+
+        const width = pngBytes.readUInt32BE(PNG_IHDR_WIDTH_OFFSET);
+        const height = pngBytes.readUInt32BE(PNG_IHDR_HEIGHT_OFFSET);
+        expect(width, `Ancho menor a ${MIN_SCREENSHOT_WIDTH_PX}px: ${screenshotPath}`).toBeGreaterThanOrEqual(
+          MIN_SCREENSHOT_WIDTH_PX,
+        );
+        expect(height, `Alto menor a ${MIN_SCREENSHOT_HEIGHT_PX}px: ${screenshotPath}`).toBeGreaterThanOrEqual(
+          MIN_SCREENSHOT_HEIGHT_PX,
+        );
+      }
+
+      const readme = readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
+      expect(readme).toContain('## Preview');
+
+      const packagedReadme = readZipEntryUtf8(vsixSnapshot.zipBytes, 'extension/readme.md');
+      for (const screenshotPath of EXPECTED_SCREENSHOT_PATHS) {
+        const expectedHttpsUrl = `${MARKETPLACE_RAW_BASE_URL}${screenshotPath}`;
+        expect(readme, `Falta ruta relativa en README.md: ${screenshotPath}`).toContain(
+          `(${screenshotPath})`,
+        );
+        expect(
+          packagedReadme,
+          `URL HTTPS no reescrita en extension/readme.md: ${expectedHttpsUrl}`,
+        ).toContain(`(${expectedHttpsUrl})`);
+        expect(
+          packagedReadme,
+          `Ruta relativa sin reescribir en extension/readme.md: ${screenshotPath}`,
+        ).not.toContain(`(${screenshotPath})`);
       }
     });
   });

@@ -2,6 +2,20 @@
 
 A dark VS Code theme built on **true carbon** (`#000000` editor over a `#0a0a0a` frame) and **sunset yellow** (`#ffe600`). Enjoy sharp, low-fatigue contrast, instant focus on active code and elements, vivid colors throughout, and a refined UI/UX.
 
+## Preview
+
+![Zed Carbon Theme workbench with true carbon surfaces and sunset-yellow active focus](images/screenshots/01-workbench-hero.png)
+*True carbon `#000000`/`#0a0a0a` surfaces with sunset-yellow active tab, Explorer selection, and vivid code accents.*
+
+![Temperature-separated selection in ice cyan and search matches in warm sunset yellow](images/screenshots/02-interaction-temperature.png)
+*Cool ice-cyan selection highlights alongside warm sunset-yellow search matches for instant visual separation.*
+
+![Dual-intensity Git diff and Level 0 integrated terminal](images/screenshots/03-diff-and-terminal.png)
+*Dual-intensity green/red diffs paired with a `#0a0a0a` integrated terminal harmonized for TrueColor prompts.*
+
+![Multi-language syntax highlighting and elevated command palette](images/screenshots/04-multilanguage-and-palette.png)
+*Multi-language contrast with crisp `#141414` elevated surfaces for menus, hovers, and Command Palette.*
+
 ## Highlights
 
 - **True Carbon Depth, Low Eye Fatigue:** Pure black editor canvas (`#000000`), neutral carbon frame (`#0a0a0a`), and elevated layers (`#141414`) with zero purple tints.
