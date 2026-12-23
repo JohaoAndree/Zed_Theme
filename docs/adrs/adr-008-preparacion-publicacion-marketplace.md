@@ -274,7 +274,7 @@ Se adopta la **Alternativa 1**: preparar el lanzamiento `1.0.0` en dos entregas 
 ### 10. Registro de cambios de la Parte B
 | Fecha | Paso | Commits | Archivos afectados | Cambio / Implementación | Resultado / Validación |
 |---|---|---|---|---|---|
-| — | — | — | — | Pendiente de implementación (`p1`: pasos 1–3; `p2`: paso 4) | — |
+| 2026-12-22 | 1 | `feat(adr-008): agregar generador determinista de icono png` (`5322081`), `test(adr-008): validar generacion determinista y seguridad del icono` (`0f8f2e2`) | `src/theme/extension-icon.ts`, `src/cli/build-icon.ts`, `package.json`, `images/icon.png`, `tests/extension-icon.test.ts` | Renderizador puro 256x256 RGB desde `SemanticPalette` con supersampling 2x2, codificador PNG determinista con `node:zlib` y validacion anti-traversal, integrado en `scripts.build` | `pwsh scripts/verify.ps1` en verde (`49/49` tests, `gitleaks` limpio, cero deriva en `themes/` e `images/icon.png`) |
 
 ### 11. Enmiendas
 | ID | Fecha | Clase | Secciones | Cambio y motivo | Autor (rol / modelo) | Estado |
