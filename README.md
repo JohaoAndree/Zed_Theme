@@ -1,39 +1,55 @@
 # Zed Carbon Theme
 
-A neutral carbon dark theme for Visual Studio Code, deterministically compiled from a single semantic palette with WCAG 2.1 verified contrast and low visual fatigue.
+A dark VS Code theme built on **true carbon** (`#000000` editor over a `#0a0a0a` frame) and **sunset yellow** (`#ffe600`). Enjoy sharp, low-fatigue contrast, instant focus on active code and elements, vivid colors throughout, and a refined UI/UX.
 
-## Features
+## Highlights
 
-- **Three-Surface Neutral Carbon Hierarchy:** Distinct neutral carbon elevations separating the workbench frame (sidebars, panels, and integrated terminal), the primary editor focus canvas, and elevated widgets (command palette, autocomplete, and hovers).
-- **Temperature-Separated Interactions:** Cool sky-blue active selection, crisp bordered `selectionHighlight` occurrences, and warm amber/orange search match highlights so overlapping states remain immediately distinguishable.
-- **Dual-Intensity Diffs & Diagnostics:** Clear green/red diff backgrounds and foregrounds with reserved error/warning/info cues.
-- **Typography & Italics:** `italic` font style applied to comments, control/declaration keywords, and function parameters, plus strikethrough on `@deprecated` semantic tokens.
-- **Priority Language Coverage:** Tuned TextMate and semantic token rules for **Python**, **Markdown**, **PowerShell**, **JSON**, **YAML**, **TypeScript**, and **Diff**.
-- **TrueColor Terminal Harmony:** Integrated terminal ANSI palette designed to coexist cleanly with TrueColor prompts such as Oh My Posh.
+- **True Carbon Depth, Low Eye Fatigue:** Pure black editor canvas (`#000000`), neutral carbon frame (`#0a0a0a`), and elevated layers (`#141414`) with zero purple tints.
+- **Sunset-Yellow Focus:** Fused active tab, Explorer selection, cursor, functions, and decorators in `#ffe600` for instant active-element clarity.
+- **Vivid Colors, Verified Contrast:** Four calibrated accents across two temperatures (`#ffe600`, `#f2c94c`, `#3fa9cc`, `#56d4ff`), WCAG 2.1 AA verified without harsh saturation.
+- **Sharper UI & UX Signals:** Cool ice-cyan selection (`#56d4ff`), bordered highlights, warm search matches (`#ffe600`/`#f2c94c`), and dual-intensity diffs (`#00e676`/`#ff5252`).
+- **TrueColor Terminal Harmony:** Integrated terminal shares the `#0a0a0a` frame with 16 balanced ANSI colors tuned for prompts like Oh My Posh.
 
-## Local Installation (`.vsix`)
+## Viewing Tip
 
-1. Package the extension locally:
+> **Tip:** Enable **Night Light / Blue Light Filter at 50% intensity** to enrich the warmth of the sunset yellow and maximize visual comfort during long coding sessions. All colors are calibrated for standard 6500 K displays.
 
-   ```bash
-   npm run package
+## Color System
+
+| Role | Hex | Usage |
+|---|---|---|
+| Editor Canvas | `#000000` | Primary focus area, gutter, minimap, active tab |
+| Frame & Terminal | `#0a0a0a` | Sidebars, Activity Bar, Status Bar, integrated terminal |
+| Elevated Layers | `#141414` | Command Palette, autocomplete, menus, hovers |
+| Sunset Yellow | `#ffe600` | Active focus, cursor, functions, decorators, headings |
+| Warm Gold | `#f2c94c` | Strings, numbers, warnings, secondary search matches |
+| Structure & Ice Cyan | `#3fa9cc` / `#56d4ff` | Keywords, types, HTML tags, properties, active selection |
+| Diagnostics & Diff | `#00e676` / `#ff5252` | Added/removed diffs, errors, success indicators |
+
+## Language Support
+
+Tuned TextMate and semantic highlighting across TypeScript, Python, PowerShell, Markdown, JSON, YAML, Diff/Git, HTML, CSS/SCSS, Go, Rust, C/C++, C#, Java, Kotlin (with a language extension), PHP, Shell/Bash, SQL, INI, and Log.
+
+Italics are reserved strictly for comments and Markdown emphasis, keeping `const`/`readonly` declarations clean and upright.
+
+## Installation
+
+1. Open Extensions (`Ctrl+Shift+X`) and search for **Zed Carbon Theme**, or run Quick Open (`Ctrl+P`):
+
+   ```text
+   ext install JohaoAndree.zed-carbon-theme
    ```
 
-2. Install the generated `.vsix` file in VS Code:
+2. Open the Color Theme picker (`Ctrl+K Ctrl+T`) and select **Zed Carbon Theme**.
 
-   ```bash
-   code --install-extension zed-carbon-theme-0.1.0.vsix
-   ```
+## Build From Source
 
-3. Open the Color Theme picker (`Ctrl+K Ctrl+T`) and select **Zed Carbon Theme**.
-
-## Development & Build
-
-- `npm run build` — Compiles the TypeScript theme generator and regenerates `themes/zed-carbon-color-theme.json`.
-- `npm test` — Runs the Vitest suite (WCAG 2.1 contrast, JSON schema, determinism, boundary rules, and VSIX packaging checks).
-- `npm run typecheck` — Runs strict TypeScript type checking (`tsc --noEmit`).
-- `npm run lint` — Runs ESLint across the project.
-- `npm run package` — Builds the `.vsix` package via `@vscode/vsce --no-dependencies`.
+```bash
+npm ci
+npm run build
+npm test
+npm run package
+```
 
 ## License
 

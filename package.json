@@ -1,10 +1,20 @@
 {
   "name": "zed-carbon-theme",
   "displayName": "Zed Carbon Theme",
-  "description": "Neutral carbon dark theme for VS Code with WCAG 2.1 verified contrast and TrueColor terminal prompt harmony.",
-  "version": "0.1.0",
+  "description": "True carbon dark theme with sunset-yellow accents, WCAG 2.1 contrast, rapid active-element focus, and vivid multi-language colors for VS Code.",
+  "version": "1.0.0",
   "publisher": "JohaoAndree",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0a0a0a",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/JohaoAndree/Zed_Theme#readme",
+  "bugs": {
+    "url": "https://github.com/JohaoAndree/Zed_Theme/issues"
+  },
+  "qna": "marketplace",
   "repository": {
     "type": "git",
     "url": "https://github.com/JohaoAndree/Zed_Theme.git"
@@ -21,10 +31,16 @@
   "keywords": [
     "theme",
     "dark theme",
+    "color theme",
     "carbon",
+    "black",
     "zed",
-    "neutral",
-    "wcag"
+    "high contrast",
+    "yellow",
+    "wcag",
+    "night light",
+    "semantic highlighting",
+    "terminal"
   ],
   "contributes": {
     "themes": [
@@ -37,7 +53,7 @@
     ]
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node dist/cli/build-theme.js",
+    "build": "tsc -p tsconfig.build.json && node dist/cli/build-theme.js && node dist/cli/build-icon.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

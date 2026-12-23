@@ -8,7 +8,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ICON_OUTPUT_RELATIVE_PATH } from '../src/cli/build-icon.js';
 import { THEME_OUTPUT_RELATIVE_PATH } from '../src/cli/build-theme.js';
+import { BASE_SEMANTIC_PALETTE } from '../src/palette/semantic-palette.js';
 import { THEME_DISPLAY_NAME } from '../src/theme/theme-document.js';
 
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -32,13 +34,27 @@ const EXPECTED_PACKAGE_FILES = [
   'CHANGELOG.md',
   'LICENSE',
   'README.md',
+  ICON_OUTPUT_RELATIVE_PATH,
   'package.json',
   THEME_OUTPUT_RELATIVE_PATH,
 ].sort();
 
+const EXPECTED_VSCODEIGNORE_LINES = [
+  '**',
+  '!package.json',
+  '!README.md',
+  '!CHANGELOG.md',
+  '!LICENSE',
+  '!themes/',
+  `!${THEME_OUTPUT_RELATIVE_PATH}`,
+  '!images/',
+  `!${ICON_OUTPUT_RELATIVE_PATH}`,
+];
+
 const EXPECTED_VSIX_EXTENSION_ENTRIES = [
   'extension/LICENSE.txt',
   'extension/changelog.md',
+  `extension/${ICON_OUTPUT_RELATIVE_PATH}`,
   'extension/package.json',
   'extension/readme.md',
   `extension/${THEME_OUTPUT_RELATIVE_PATH}`,
@@ -46,6 +62,7 @@ const EXPECTED_VSIX_EXTENSION_ENTRIES = [
 
 const EXPECTED_DEMO_FILES = [
   'CHECKLIST-VISUAL.md',
+  'GUIA-CAPTURAS.md',
   'c-sample.c',
   'cpp-sample.cpp',
   'csharp-sample.cs',
@@ -72,6 +89,7 @@ const EXPECTED_DEMO_FILES = [
 ];
 
 const FORBIDDEN_PATH_PREFIXES = [
+  'images/screenshots/',
   'src/',
   'tests/',
   'docs/',
@@ -104,7 +122,30 @@ const FORBIDDEN_EXECUTABLE_EXTENSIONS = [
   '.bat',
 ];
 
-const HEX_COLOR_PATTERN = /#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?/;
+const HEX_COLOR_GLOBAL_PATTERN = /#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?/g;
+const MAX_DESCRIPTION_LENGTH = 160;
+const MAX_KEYWORD_COUNT = 30;
+const OBSOLETE_DOC_TERMS = ['sky-blue', 'amber/orange', 'ADR-00'];
+
+const EXPECTED_SCREENSHOT_PATHS = [
+  'images/screenshots/01-workbench-hero.png',
+  'images/screenshots/02-interaction-temperature.png',
+  'images/screenshots/03-diff-and-terminal.png',
+  'images/screenshots/04-multilanguage-and-palette.png',
+];
+
+const EXPECTED_GITHUB_ABOUT =
+  'True carbon dark theme for VS Code with sunset-yellow accents, WCAG 2.1 contrast, rapid active-element focus, and vivid colors for a sharper UI and UX.';
+
+const EXPECTED_GITHUB_TOPICS = [
+  'vscode-theme',
+  'dark-theme',
+  'color-theme',
+  'carbon',
+  'wcag',
+  'visual-studio-code',
+  'zed',
+];
 
 interface PackageManifest {
   readonly name?: string;
@@ -113,9 +154,20 @@ interface PackageManifest {
   readonly version?: string;
   readonly publisher?: string;
   readonly license?: string;
+  readonly icon?: string;
+  readonly galleryBanner?: {
+    readonly color?: string;
+    readonly theme?: string;
+  };
+  readonly homepage?: string;
+  readonly bugs?: {
+    readonly url?: string;
+  };
+  readonly qna?: string;
   readonly private?: boolean;
   readonly engines?: Readonly<Record<string, string>>;
   readonly categories?: readonly string[];
+  readonly keywords?: readonly string[];
   readonly contributes?: {
     readonly grammars?: readonly unknown[];
     readonly themes?: readonly {
@@ -280,20 +332,69 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
   });
 
   it(
-    'CA-2: .vscodeignore aplica deny-by-default y vsce ls lista exactamente los 5 archivos permitidos',
+    'adr-008:CA-2: package.json 1.0.0 declara metadatos de escaparate, .vscodeignore usa deny-by-default y vsce ls lista 6 archivos',
     () => {
+      const manifest = readPackageManifest();
+
+      expect(manifest.version).toBe('1.0.0');
+      expect(manifest.icon).toBe(ICON_OUTPUT_RELATIVE_PATH);
+      expect(manifest.galleryBanner).toEqual({
+        color: BASE_SEMANTIC_PALETTE.surfaces.level0Frame,
+        theme: 'dark',
+      });
+      expect(manifest.homepage).toBe('https://github.com/JohaoAndree/Zed_Theme#readme');
+      expect(manifest.bugs?.url).toBe('https://github.com/JohaoAndree/Zed_Theme/issues');
+      expect(manifest.qna).toBe('marketplace');
+      expect(manifest.description?.length).toBeGreaterThan(0);
+      expect(manifest.description?.length).toBeLessThanOrEqual(MAX_DESCRIPTION_LENGTH);
+      expect(manifest.keywords?.length).toBeGreaterThan(0);
+      expect(manifest.keywords?.length).toBeLessThanOrEqual(MAX_KEYWORD_COUNT);
+
       const vscodeignoreLines = readFileSync(path.join(REPO_ROOT, '.vscodeignore'), 'utf8')
         .split(/\r?\n/)
         .filter((line) => line.length > 0);
 
       expect(vscodeignoreLines[0]).toBe('**');
-
-      const listedFiles = listPackagedFiles();
-
-      expect(listedFiles).toEqual(EXPECTED_PACKAGE_FILES);
+      expect(listPackagedFiles()).toEqual(EXPECTED_PACKAGE_FILES);
     },
     VSIX_PACKAGING_TIMEOUT_MS,
   );
+
+  it('adr-008:CA-2: .vscodeignore contiene exactamente deny-by-default y la lista blanca autorizada', () => {
+    const vscodeignore = readFileSync(path.join(REPO_ROOT, '.vscodeignore'), 'utf8');
+
+    expect(vscodeignore.trimEnd().split('\n')).toEqual(EXPECTED_VSCODEIGNORE_LINES);
+  });
+
+  it('adr-008:CA-4: publicacion-marketplace.md lista exactamente los topics de GitHub autorizados', () => {
+    const publishingGuide = readFileSync(
+      path.join(REPO_ROOT, 'docs', 'guides', 'publicacion-marketplace.md'),
+      'utf8',
+    );
+    const expectedTopicsLine = EXPECTED_GITHUB_TOPICS.map((topic) => `\`${topic}\``).join(', ');
+
+    expect(publishingGuide.split('\n').map((line) => line.trim())).toContain(expectedTopicsLine);
+  });
+
+  it('adr-008:CA-3: README.md y CHANGELOG.md cumplen el contrato editorial para lanzamiento 1.0.0', () => {
+    const readme = readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
+    const changelog = readFileSync(path.join(REPO_ROOT, 'CHANGELOG.md'), 'utf8');
+
+    expect(readme.toLowerCase()).toContain('true carbon');
+    expect(readme.toLowerCase()).toContain('sunset yellow');
+    expect(readme).toContain('50%');
+    expect(readme).toContain('Night Light');
+    expect(readme).toContain('ext install JohaoAndree.zed-carbon-theme');
+    expect(readme).not.toContain('images/screenshots/');
+    expect(readme).not.toContain('## Preview');
+
+    for (const obsoleteTerm of OBSOLETE_DOC_TERMS) {
+      expect(readme, `Termino obsoleto en README.md: ${obsoleteTerm}`).not.toContain(obsoleteTerm);
+    }
+
+    expect(changelog).toContain('## [1.0.0]');
+    expect(changelog).toContain('## [0.1.0]');
+  });
 
   it('CA-3: .gitignore permite .vscode/launch.json y launch.json configura extensionHost sobre demo/', () => {
     const gitignoreContent = readFileSync(path.join(REPO_ROOT, '.gitignore'), 'utf8');
@@ -311,10 +412,10 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     expect(hostConfig?.args).toContain('${workspaceFolder}/demo');
   });
 
-  it('adr-007:CA-5: demo/ contiene los 24 archivos de muestra y CHECKLIST-VISUAL.md documenta inspeccion multilenguaje', () => {
+  it('adr-007:CA-5: demo/ contiene los 24 archivos de muestra, GUIA-CAPTURAS.md y CHECKLIST-VISUAL.md', () => {
     const demoDir = path.join(REPO_ROOT, 'demo');
     expect(existsSync(demoDir)).toBe(true);
-    expect(EXPECTED_DEMO_FILES).toHaveLength(24);
+    expect(EXPECTED_DEMO_FILES).toHaveLength(25);
 
     for (const fileName of EXPECTED_DEMO_FILES) {
       const filePath = path.join(demoDir, fileName);
@@ -331,6 +432,38 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     expect(eslintConfigSource).toContain("'demo/**'");
   });
 
+  it(
+    'adr-008:CA-4: GUIA-CAPTURAS.md y publicacion-marketplace.md cumplen requisitos y quedan fuera del vsix',
+    () => {
+      const captureGuidePath = path.join(REPO_ROOT, 'demo', 'GUIA-CAPTURAS.md');
+      const publishingGuidePath = path.join(REPO_ROOT, 'docs', 'guides', 'publicacion-marketplace.md');
+
+      expect(existsSync(captureGuidePath)).toBe(true);
+      expect(existsSync(publishingGuidePath)).toBe(true);
+
+      const captureGuide = readFileSync(captureGuidePath, 'utf8');
+      for (const screenshotPath of EXPECTED_SCREENSHOT_PATHS) {
+        expect(captureGuide, `Falta ruta de captura: ${screenshotPath}`).toContain(screenshotPath);
+      }
+      expect(captureGuide.toLowerCase()).toContain('desactivar **luz nocturna**');
+
+      const publishingGuide = readFileSync(publishingGuidePath, 'utf8');
+      expect(EXPECTED_GITHUB_ABOUT.length).toBeLessThanOrEqual(MAX_DESCRIPTION_LENGTH);
+      expect(publishingGuide).toContain(EXPECTED_GITHUB_ABOUT);
+      for (const topic of EXPECTED_GITHUB_TOPICS) {
+        expect(publishingGuide, `Falta topic de GitHub: ${topic}`).toContain(topic);
+      }
+      expect(publishingGuide).toContain('Marketplace -> Manage');
+      expect(publishingGuide.toLowerCase()).toContain('publico');
+      expect(publishingGuide).toContain('npx vsce publish --no-dependencies --githubBranch main');
+
+      const packagedFiles = listPackagedFiles();
+      expect(packagedFiles).not.toContain('demo/GUIA-CAPTURAS.md');
+      expect(packagedFiles).not.toContain('docs/guides/publicacion-marketplace.md');
+    },
+    VSIX_PACKAGING_TIMEOUT_MS,
+  );
+
   describe('Empaquetado real de archivo .vsix', () => {
     let vsixSnapshot: PackagedVsixSnapshot;
 
@@ -338,7 +471,7 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
       vsixSnapshot = buildPackagedVsixSnapshot();
     }, VSIX_PACKAGING_TIMEOUT_MS);
 
-    it('CA-5: vsce package genera un .vsix valido con metadatos VSIX y los 5 archivos permitidos sin residuales', () => {
+    it('CA-5: vsce package genera un .vsix valido con metadatos VSIX y los 6 archivos permitidos sin residuales', () => {
       const expectedEntries = [
         '[Content_Types].xml',
         'extension.vsixmanifest',
@@ -351,7 +484,7 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     });
 
     it(
-      'adr-007:CA-SEC-1: ni vsce ls ni el .vsix real filtran demo/ ni rutas internas, y package.json carece de grammars',
+      'adr-008:CA-SEC-1: ni vsce ls ni el .vsix real filtran images/screenshots/, demo/ ni rutas internas, y package.json carece de grammars',
       () => {
         const manifest = readPackageManifest();
         expect(manifest.contributes?.grammars).toBeUndefined();
@@ -361,15 +494,28 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
       VSIX_PACKAGING_TIMEOUT_MS,
     );
 
-    it('CA-SEC-2: package.json carece de runtime/hexadecimales y el .vsix no contiene archivos ejecutables', () => {
+    it('adr-008:CA-SEC-2: package.json solo usa level0Frame como hexadecimal, sin SVG, runtime ni ejecutables en .vsix', () => {
       const rawManifest = readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8');
       const manifest = JSON.parse(rawManifest) as PackageManifest;
+      const readme = readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
+      const changelog = readFileSync(path.join(REPO_ROOT, 'CHANGELOG.md'), 'utf8');
 
       expect(manifest.dependencies).toBeUndefined();
       expect(manifest.main).toBeUndefined();
       expect(manifest.browser).toBeUndefined();
       expect(manifest.activationEvents).toBeUndefined();
-      expect(HEX_COLOR_PATTERN.test(rawManifest)).toBe(false);
+      expect(manifest.icon?.endsWith('.png')).toBe(true);
+
+      const hexMatches = [...rawManifest.matchAll(HEX_COLOR_GLOBAL_PATTERN)].map(
+        (match) => match[0],
+      );
+      expect(hexMatches.length).toBe(1);
+      expect(hexMatches[0]).toBe(BASE_SEMANTIC_PALETTE.surfaces.level0Frame);
+
+      expect(readme.toLowerCase()).not.toContain('<svg');
+      expect(readme.toLowerCase()).not.toContain('.svg');
+      expect(changelog.toLowerCase()).not.toContain('<svg');
+      expect(changelog.toLowerCase()).not.toContain('.svg');
 
       for (const entryPath of vsixSnapshot.zipEntries) {
         const ext = path.posix.extname(entryPath).toLowerCase();
@@ -381,12 +527,28 @@ describe('Empaquetado VSIX limpio, demo visual y manifiesto de extension', () =>
     });
   });
 
-  it('CA-SEC-4: package.json mantiene private: true e identidad alineada contra spoofing', () => {
+  it('adr-008:CA-SEC-4: package.json mantiene private: true, identidad alineada y sin publicacion automatizada con tokens', () => {
     const manifest = readPackageManifest();
 
     expect(manifest.private).toBe(true);
     expect(manifest.name).toBe('zed-carbon-theme');
     expect(manifest.displayName).toBe(THEME_DISPLAY_NAME);
     expect(manifest.publisher).toBe('JohaoAndree');
+
+    for (const [scriptName, scriptValue] of Object.entries(manifest.scripts ?? {})) {
+      expect(scriptValue, `Script prohibido con vsce publish: ${scriptName}`).not.toContain(
+        'vsce publish',
+      );
+    }
+
+    const workflowsDir = path.join(REPO_ROOT, '.github', 'workflows');
+    if (existsSync(workflowsDir)) {
+      for (const fileName of readdirSync(workflowsDir)) {
+        const content = readFileSync(path.join(workflowsDir, fileName), 'utf8');
+        expect(content, `Workflow con vsce publish no autorizado: ${fileName}`).not.toContain(
+          'vsce publish',
+        );
+      }
+    }
   });
 });
